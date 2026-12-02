@@ -6,10 +6,10 @@ no longer relevant) and TODO2 (Alt-F's list, where most entries were
 marked DONE or FIXED; those are kept in the git history).
 
 
-Open for 1.1
+Open for 2.0
 ------------
 
-- Test 1.1RC1 on real boxes (DNS-320 rev A and B, DNS-320L, DNS-325,
+- Test 2.0RC1 on real boxes (DNS-320 rev A and B, DNS-320L, DNS-325,
   DNR-322L). So far it has only been tested in QEMU (docs/TEST-REPORT.md).
 - Samba is 4.15.13, out of upstream support: update to a supported
   release series.
@@ -27,7 +27,7 @@ Open for 1.1
 Open items carried over from TODO2
 ----------------------------------
 
-Copied as they were; not re-checked against the 1.1 code, so some may be
+Copied as they were; not re-checked against the 2.0 code, so some may be
 already fixed or no longer apply.
 
 -CUPS:

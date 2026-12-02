@@ -1,6 +1,10 @@
 # Alt-F changelog
 
-## 1.1RC1 (in development, December 2026)
+## 2.0RC1 (in development, December 2026)
+
+A new major version: Linux 6.12 LTS instead of 4.14, current versions of
+the security relevant packages, a new web interface, and only the Kirkwood
+boxes (DNS-320, DNS-320L, DNS-325, DNR-322L) are supported.
 
 ### Supported boxes
 
@@ -63,6 +67,11 @@ upstream is gone).
   ssh/sftp, Samba, ftp over TLS and rsync on the running emulator.
 - `scripts/webtest-wsl.sh` runs the web interface on a PC under qemu-user.
 - Results: [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
+
+### Documentation
+
+- CHANGELOG.md (was NEWS) with all release notes; README.BUILD, README.INSTALL
+  and README.USE brought up to date; the two TODO files merged into TODO.
 
 ## Changes after 1.0, by the original author (not released)
 

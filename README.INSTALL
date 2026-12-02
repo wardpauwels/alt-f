@@ -15,19 +15,19 @@ This method replaces the D-Link firmware and probably will void the box warranty
  its init script will be executed, so all non needed ffp init scripts should be disable,
  and only services that Alt-F don't have should be kept.
 3. Look at the box bottom attached label to see its hardware revision level, then select the appropriate
- Alt-F-1.1RC1 bin file for it and use the normal firmware upgrade method to flash it.
- For example, the Alt-F-1.1RC1-DNS-320-rev-Ax.bin file is to be used on the DNS-320 rev-A1 or rev-A2,
+ Alt-F-2.0RC1 bin file for it and use the normal firmware upgrade method to flash it.
+ For example, the Alt-F-2.0RC1-DNS-320-rev-Ax.bin file is to be used on the DNS-320 rev-A1 or rev-A2,
  but not on the DNS-320-rev-B1.
  Don't try to flash firmware if your box is not supported
  
  Alt-F firmware upgrade web page can flash the vendor's supplied firmware,
  so you can always do a "downgrade".
 
-  Alt-F 1.1 is built for the DNS-320 rev-A and rev-B, the DNS-320L, the DNS-325
+  Alt-F 2.0 is built for the DNS-320 rev-A and rev-B, the DNS-320L, the DNS-325
   and the DNR-322L. The DNS-321, DNS-323 and DNS-327L are no longer supported:
   use Alt-F 1.0 on those.
 
-  Alt-F 1.1RC1 has so far been tested in an emulator (see docs/TEST-REPORT.md),
+  Alt-F 2.0RC1 has so far been tested in an emulator (see docs/TEST-REPORT.md),
   not yet on every box. Earlier releases were tested on a DNS-325-rev-A1 and a
   DNS-320L-rev-A1, and reported to work on the DNS-325-rev-A2, DNS-320L-rev-A3
   and DNS-320-rev-A1/A2/B1/B2.
@@ -95,8 +95,8 @@ How to upgrade:
  "Save current settings to file", hit the Download button)
  
 4. Look at the box bottom attached label to see its hardware revision level, then select the appropriate
- Alt-F-1.1RC1 bin file for it and use the normal firmware upgrade method to flash it.
- For example, the Alt-F-1.1RC1-DNS-320-rev-Ax.bin file is to be used on the DNS-320 rev-A1 or rev-A2,
+ Alt-F-2.0RC1 bin file for it and use the normal firmware upgrade method to flash it.
+ For example, the Alt-F-2.0RC1-DNS-320-rev-Ax.bin file is to be used on the DNS-320 rev-A1 or rev-A2,
  but not the DNS-320-rev-B1.
  Don't try to flash firmware if your box is not supported
 
