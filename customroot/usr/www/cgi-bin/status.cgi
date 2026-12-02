@@ -95,10 +95,33 @@ news_st() {
 	fi
 }
 
+# CPU use in % since the previous status request (the autorefresh asks every
+# 11 seconds), from /proc/stat; a fresh 0.1 second sample when there is no
+# recent one. Replaces "top -bn1", which scans every process twice and sleeps.
+cpu_usage() {
+	local f=/tmp/webui-cpu c u n s i w q sq st rest total busy pt=0 pb=0
+	if test -f $f; then read -r pt pb < $f; fi
+	read -r c u n s i w q sq st rest < /proc/stat
+	total=$((u + n + s + i + w + q + sq + ${st:-0})); busy=$((total - i))
+	if test $((total - pt)) -le 0 -o $((total - pt)) -gt 6000; then
+		pt=$total; pb=$busy
+		usleep 100000
+		read -r c u n s i w q sq st rest < /proc/stat
+		total=$((u + n + s + i + w + q + sq + ${st:-0})); busy=$((total - i))
+	fi
+	echo "$total $busy" > $f
+	if test $((total - pt)) -le 0; then cpu=0; else cpu=$(( (busy - pb) * 100 / (total - pt) )); fi
+}
+
+# Shell builtins where possible: on the box each extra program costs time,
+# and this section is refreshed every 11 seconds.
 systems_st() {
-	cpu="$(top -bn1 | awk '/^CPU:/ {printf "%d", 100 - $8}')"
-	loadv=$(cut -f1 -d" " /proc/loadavg)
-	load=$(awk '{printf "%d", 50 * $1 }' /proc/loadavg)
+	local l1 l5 rest ip fp up s d h m hn
+	cpu_usage
+	read -r l1 l5 rest < /proc/loadavg
+	loadv=$l1
+	ip=${l1%.*}; fp=${l1#*.}; fp=${fp#0}
+	load=$(( (ip * 100 + ${fp:-0}) / 2 ))
 
 	mem=0; physmem=0
 	swap=0; swapv="None"
@@ -130,11 +153,14 @@ systems_st() {
 	else
 		physmem=${physmem}MB	
 	fi
-	
-	eval $(awk '{ d = int($1/86400); h = int($1 % 86400 / 3600); m = int($1 % 3600 / 60);
-		printf "up=\"%d day%s %d hour%s %d minute%s\"", d, (d==1) ? "" : "s", h, (h==1) ? "" : "s", m, (m==1) ? "" : "s" }' /proc/uptime)
 
-	board=$(cat /tmp/board)
+	read -r up rest < /proc/uptime
+	s=${up%.*}; d=$((s / 86400)); h=$((s % 86400 / 3600)); m=$((s % 3600 / 60))
+	up="$d day"; test $d = 1 || up="${up}s"
+	up="$up $h hour"; test $h = 1 || up="${up}s"
+	up="$up $m minute"; test $m = 1 || up="${up}s"
+
+	read -r board < /tmp/board
 
 	if test "$board" = "Unknown"; then
 		fan=0; fanv="Unknown"
@@ -147,34 +173,37 @@ systems_st() {
 			. /etc/sysctrl.conf
 		fi
 
-		eval $(awk '{printf "tempt=\"%.1f\"; temp=\"%d\"", $1 / 1000, $1 / 10 / '$crit_temp'}' /tmp/sys/temp1_input)
-		tempv="${tempt}&deg;C/$(celtofar $tempt)&deg;F"
-		fanv=$(cat /tmp/sys/fan1_input)
-		fan=$(expr $fanv \* 100 / $max_fan_speed)
+		read -r t < /tmp/sys/temp1_input
+		r=$(( (t + 50) / 100 ))	# tenths of a degree, rounded
+		tempt="$((r / 10)).$((r % 10))"
+		temp=$((t / 10 / crit_temp))
+		tempv="${tempt}&deg;C/$((9 * r / 50 + 32))&deg;F"
+		read -r fanv < /tmp/sys/fan1_input
+		fan=$((fanv * 100 / max_fan_speed))
 	fi
 
-	cat<<-EOF
-		<fieldset><legend>System</legend>
-		<table><tr>
-			<td><div class="bgl">Temperature</div> $(drawbargraph $temp $tempv)</td>
-			<td><div class="bgl">Fan speed</div> $(drawbargraph $fan $fanv)</td>
-			<td><div class="bgl">Load</div> $(drawbargraph $load $loadv)</td>
-			<td><div class="bgl">CPU</div> $(drawbargraph $cpu)</td>
-			<td><div class="bgl">Memory</div> $(drawbargraph $mem "$mem% of $physmem" $memalert)</td>
-			<td><div class="bgl">Swap</div> $(drawbargraph $swap "$swapv")</td>
-		</tr><tr>
-			<td colspan=2><strong>Name:</strong> $(hostname -s)</td><td></td>
-			<td colspan=2><strong>Model:</strong> $board</td><td></td>
-		</tr><tr>
-			<td colspan=3><strong>Date:</strong> $(date)</td>
-			<td colspan=2><strong>Uptime:</strong> $up</td><td></td>
-		</tr></table></fieldset>
-	EOF
+	read -r hn < /proc/sys/kernel/hostname
+	echo "<fieldset><legend>System</legend>
+<table><tr>
+<td><div class=\"bgl\">Temperature</div>"; drawbargraph $temp $tempv; echo "</td>
+<td><div class=\"bgl\">Fan speed</div>"; drawbargraph $fan $fanv; echo "</td>
+<td><div class=\"bgl\">Load</div>"; drawbargraph $load $loadv; echo "</td>
+<td><div class=\"bgl\">CPU</div>"; drawbargraph $cpu; echo "</td>
+<td><div class=\"bgl\">Memory</div>"; drawbargraph $mem "$mem% of $physmem" $memalert; echo "</td>
+<td><div class=\"bgl\">Swap</div>"; drawbargraph $swap "$swapv"; echo "</td>
+</tr><tr>
+<td colspan=2><strong>Name:</strong> ${hn%%.*}</td><td></td>
+<td colspan=2><strong>Model:</strong> $board</td><td></td>
+</tr><tr>
+<td colspan=3><strong>Date:</strong> $(date)</td>
+<td colspan=2><strong>Uptime:</strong> $up</td><td></td>
+</tr></table></fieldset>"
 }
 
 network_st() {
-	Mode=$(cat /sys/class/net/eth0/duplex)
-	MTU=$(cat /sys/class/net/eth0/mtu)
+	Mode=""; read -r Mode < /sys/class/net/eth0/duplex 2> /dev/null
+	read -r MTU < /sys/class/net/eth0/mtu
+	Speed=""; read -r Speed < /sys/class/net/eth0/speed 2> /dev/null
 #	MAC=$(cat /sys/class/net/eth0/address)
 #	Tx=$(cat /sys/class/net/eth0/statistics/tx_bytes)
 #	Rx=$(cat /sys/class/net/eth0/statistics/rx_bytes)
@@ -192,7 +221,7 @@ network_st() {
 
 	cat<<-EOF
 		<fieldset><legend>Network</legend>
-		<strong>Speed:</strong>$(cat /sys/class/net/eth0/speed)Mbps
+		<strong>Speed:</strong>${Speed}Mbps
 		<strong>Duplex:</strong>$Mode
 		<strong>MTU:</strong>$MTU
 		<strong>TX:</strong>$Tx
@@ -468,8 +497,14 @@ mounted_remote_filesystems_st() {
 }
 
 remotely_mounted_filesystems_st() {
-	smbm="$(smbstatus -S 2> /dev/null | awk 'FNR>3{if (length($0)) print $3, $1}')"
-	nfsm="$(showmount --no-headers --all 2> /dev/null)"
+	# smbstatus is a big program, slow to start on the box: only ask a running server
+	smbm=""; nfsm=""
+	if pidof smbd > /dev/null; then
+		smbm="$(smbstatus -S 2> /dev/null | awk 'FNR>3{if (length($0)) print $3, $1}')"
+	fi
+	if pidof rpc.mountd > /dev/null; then
+		nfsm="$(showmount --no-headers --all 2> /dev/null)"
+	fi
 
 	if test -z "$smbm" -a -z "$nfsm"; then
 		return 0
@@ -609,11 +644,16 @@ mounted_remote_filesystems_st remotely_mounted_filesystems_st backup_st
 filesystem_maintenance_st printers_st"
 
 if test -n "$refresh"; then
-	if echo $apl | grep -qw $refresh; then
-		html_header
-		$refresh
-		echo "</body></html>"
-	fi
+	for i in $apl; do
+		if test "$i" = "$refresh"; then
+			# only the section: it goes into the page with innerHTML, a full html
+			# header would also make the browser load the theme stylesheet again
+			HTML_HEADER_DONE="yes"
+			echo -e "Content-Type: text/html; charset=UTF-8\r\n\r"
+			$refresh
+			break
+		fi
+	done
 	exit 0
 fi
 

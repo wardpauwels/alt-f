@@ -245,13 +245,11 @@ has_disks() {
 disk_details() {
 	# global cbay dcap dfam dmod
 	. $CONF_BAY
-	dbay=$(eval echo \$$1)
-	dcap="$(eval echo \$${dbay}_cap)"
-	dfam="$(eval echo \$${dbay}_fam)"
-	dmod="$(eval echo \$${dbay}_mod)"
-	if echo $dbay | grep -q ^usb; then
-		dbay=${dbay:0:3}
-	fi
+	eval dbay=\"\$$1\"
+	eval dcap=\"\$${dbay}_cap\"
+	eval dfam=\"\$${dbay}_fam\"
+	eval dmod=\"\$${dbay}_mod\"
+	case "$dbay" in usb*) dbay=${dbay:0:3} ;; esac
 }
 
 # $1=sda
@@ -387,22 +385,20 @@ html_header() {
 
 	echo -e "Content-Type: text/html; charset=UTF-8\r\n\r"
 
-	cat<<-EOF
-		<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-		<html><head profile="http://www.w3.org/2005/10/profile">
-		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<link rel="icon" type="image/png" href="../dns-323.png">
-		<style type="text/css">
-			$(echo "$LOCAL_STYLE")
-			html { height: 100%; }
-			body { height: 100%; font-family: arial,verdana; }
-		</style>
-		$(load_thm default.thm)	
-		<title></title></head>
-		<body>
-		$center
-	EOF
+	echo "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">
+<html><head profile=\"http://www.w3.org/2005/10/profile\">
+<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\">
+<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+<link rel=\"icon\" type=\"image/png\" href=\"../dns-323.png\">
+<style type=\"text/css\">
+$LOCAL_STYLE
+html { height: 100%; }
+body { height: 100%; font-family: arial,verdana; }
+</style>"
+	load_thm default.thm
+	echo "<title></title></head>
+<body>
+$center"
 }
 
 debug() {
@@ -621,14 +617,21 @@ js_gotopage() {
 }
 
 check_cookie() {
+	local ck cur
 	if test -n "$HTTP_COOKIE" -a -O /tmp/cookie; then
-		# one cookie per line, then take the one named exactly ALTFID: the browser
-		# also sends cookies of other services on the same host (any port)
-		ALTFID=$(echo "$HTTP_COOKIE" | tr ';' '\n' | \
-			sed -n 's/^[[:space:]]*ALTFID=\([^[:space:],]*\).*/\1/p' | head -n 1)
-		if test $(expr $(date +%s) - $(date +%s -r /tmp/cookie) ) -ge 1800; then
-			rm /tmp/cookie # the session expired
-		elif test -n "$ALTFID" -a "$(cat /tmp/cookie)" = "${ALTFID}"; then
+		# take the cookie named exactly ALTFID: the browser also sends cookies of
+		# other services on the same host (any port). Shell builtins only, this
+		# runs for every page.
+		ALTFID=""
+		ck=";${HTTP_COOKIE//[[:space:]]/}"
+		case "$ck" in *";ALTFID="*)
+			ck=${ck#*;ALTFID=}; ALTFID=${ck%%[;,]*} ;;
+		esac
+		cur=""; read -r cur < /tmp/cookie
+		# older than 30 minutes: the session expired
+		if test -n "$(find /tmp/cookie -mmin +29)"; then
+			rm /tmp/cookie
+		elif test -n "$ALTFID" -a "$cur" = "${ALTFID}"; then
 			touch /tmp/cookie
 			return
 		elif test -n "$ALTFID"; then
@@ -736,13 +739,11 @@ drawbargraph() {
 		fgcolor="#000"
 	fi
 
-	cat <<-EOF
-	<div class="meter-wrap">
-		<div class="meter-value" style="background-color: $bgcolor; width: $linewidth%;">
-			<div class="meter-text" style="color: $fgcolor;">$text</div>
-		</div>
+	echo "<div class=\"meter-wrap\">
+	<div class=\"meter-value\" style=\"background-color: $bgcolor; width: $linewidth%;\">
+		<div class=\"meter-text\" style=\"color: $fgcolor;\">$text</div>
 	</div>
-	EOF
+</div>"
 }
 
 # usage: mktt tt_id "tooltip msg" 
@@ -756,46 +757,78 @@ ttip() {
 	echo "onmouseover=\"popUp(event,'$1')\" onmouseout=\"popDown('$1')\""
 }
 
+# Every page runs this, so it uses one awk for all the menus: groups are
+# Shortcuts then the words in Main.men, each with the items of its <group>*.men
+# files in name order (the same as the former one awk per group).
 menu_setup() {
-	cat<<-EOF
-		<script type="text/javascript">
-		var altfSideMenu = "$SIDE_MENU";
-		var altfHost = "$(hostname 2>/dev/null)";
-		var menu = new Array();
-		var men = {label:"Logout", url:"/cgi-bin/logout.cgi"};
-		menu.push(men);
-		men = {label:"Status", url:"/cgi-bin/status.cgi"};
-		menu.push(men);
-	EOF
-	for i in Shortcuts $(cat Main.men); do
-		echo -n "men = {label:\"$i\", smenu:["
-		awk -F\| '{printf("{item:\"%s\", url:\"%s\"},\n", $1, $2)}' $i*.men
-		cat<<-EOF
-			]};
-			menu.push(men);
-		EOF
-	done
+	local hn=""
+	read -r hn < /proc/sys/kernel/hostname
+	echo "<script type=\"text/javascript\">
+var altfSideMenu = \"$SIDE_MENU\";
+var altfHost = \"$hn\";
+var menu = new Array();
+var men = {label:\"Logout\", url:\"/cgi-bin/logout.cgi\"};
+menu.push(men);
+men = {label:\"Status\", url:\"/cgi-bin/status.cgi\"};
+menu.push(men);"
+	awk -F'|' '
+		FILENAME == "Main.men" {
+			if (FNR == 1) mseen++
+			if (mseen == 1) { n = split($0, w, " "); for (j = 1; j <= n; j++) grp[++ng] = w[j] }
+			next
+		}
+		{ if (!(FILENAME in txt)) fl[++nf] = FILENAME
+		  txt[FILENAME] = txt[FILENAME] sprintf("{item:\"%s\", url:\"%s\"},\n", $1, $2) }
+		END {
+			for (g = 0; g <= ng; g++) {
+				gn = g ? grp[g] : "Shortcuts"
+				printf("men = {label:\"%s\", smenu:[", gn)
+				for (k = 1; k <= nf; k++)
+					if (index(fl[k], gn) == 1) printf("%s", txt[fl[k]])
+				printf("]};\nmenu.push(men);\n")
+			}
+		}' Main.men *.men
 	echo "menuSetup(\"$1\",\"$2\");"
 	echo "</script>"
 }
 
 # the theme chosen in System->Utilities is kept in misc.conf (saved with the settings)
+# httpd sends Last-Modified, so browsers keep the theme files for a while
+# without asking again; the ?v= tag changes on every boot (a firmware update
+# always reboots), so they still load new versions then.
 load_thm() {
-	local SCRIPTS=/scripts thm=$1
+	local SCRIPTS=/scripts thm=$1 ln bid=""
 	if test "$thm" = default.thm -a -n "$THEME" -a -f /usr/www/$SCRIPTS/$THEME; then
 		thm=$THEME
 	fi
+	read -r bid < /proc/sys/kernel/random/boot_id
+	bid=${bid:0:8}
 	if test -f /usr/www/$SCRIPTS/$thm; then
 		while read ln; do
-			if echo $ln | grep -q .js; then
-				echo "<script type=\"text/javascript\" src=\"$SCRIPTS/$ln\"></script>"
-			elif echo $ln | grep -q .css; then
-				echo "<link rel=\"stylesheet\" type=\"text/css\" href=\"$SCRIPTS/$ln\">"
-			elif echo $ln | grep -q .thm; then
-				load_thm $ln
-			fi
+			case "$ln" in
+				\#*) ;;
+				*.js*) echo "<script type=\"text/javascript\" src=\"$SCRIPTS/$ln?v=$bid\"></script>" ;;
+				*.css*) echo "<link rel=\"stylesheet\" type=\"text/css\" href=\"$SCRIPTS/$ln?v=$bid\">" ;;
+				*.thm*) load_thm $ln ;;
+			esac
 		done < /usr/www/$SCRIPTS/$thm
 	fi
+}
+
+# true when a file saved on flash changed since the last save: the same test as
+# "loadsave_settings -st", but in this shell, as every page runs it
+settings_changed() {
+	local stamp=/var/run/settings_saved ln f
+	test -e $stamp || return 0
+	for f in /etc/fstab /var/spool/cron/crontabs/root /etc/init.d/S*; do
+		test $f -nt $stamp && return 0
+	done
+	while read -r ln; do
+		for f in $ln; do
+			test $f -nt $stamp && return 0
+		done
+	done < /etc/settings
+	return 1
 }
 
 # args: title [onload action]
@@ -805,47 +838,41 @@ write_header() {
 	HTML_HEADER_DONE="yes"
 
 	echo -e "Content-Type: text/html; charset=UTF-8\r\n\r"
-	cat<<-EOF
-		<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-		<html>
-		<head profile="http://www.w3.org/2005/10/profile">
-		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<link rel="icon" type="image/png" href="../dns-323.png">
-	EOF
+	# echo and direct calls, not cat and $(...): each of those is one more process
+	echo '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head profile="http://www.w3.org/2005/10/profile">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="../dns-323.png">'
 
-	if ! loadsave_settings -st >/dev/null; then
+	if settings_changed; then
 		warn_tt="The following files have changed since the last save:<br>$(loadsave_settings -lc | sed -n 's/ /<br>/gp')"
-		warn=$(cat<<-EOF
-			<h5 class="error"><a  class="error" href="/cgi-bin/settings.cgi" $(ttip tt_settings)>
-			When done you must <u>save settings</u>
-			<img src="../help.png" width="11" height="11" alt="help"></a></h5>
-			EOF
-			)
+		warn="<h5 class=\"error\"><a  class=\"error\" href=\"/cgi-bin/settings.cgi\" onmouseover=\"popUp(event,'tt_settings')\" onmouseout=\"popDown('tt_settings')\">
+When done you must <u>save settings</u>
+<img src=\"../help.png\" width=\"11\" height=\"11\" alt=\"help\"></a></h5>"
 	fi
 
 	if test "$#" = 2; then act="onLoad=\"$2\""; fi
 
 	hf=${0%.cgi}_hlp.html
 	if test -f /usr/www/$hf; then
-		hlp="<a href=\"../$hf\" $(ttip tt_help)><img src=\"../help.png\" alt=\"help\" border=0></a>"
+		hlp="<a href=\"../$hf\" onmouseover=\"popUp(event,'tt_help')\" onmouseout=\"popDown('tt_help')\"><img src=\"../help.png\" alt=\"help\" border=0></a>"
 	fi
 
-	cat<<-EOF
-		<title>$1</title>
-		<style type="text/css">
-			$(echo "$LOCAL_STYLE")
-		</style>
-		$(load_thm default.thm)
-		</head>
-		<body $act>
-		$(menu_setup "top" "$TOP_MENU")
-		$(mktt tt_help "Get a descriptive help")
-		$(mktt tt_settings "$warn_tt")
-		<h2 class="title">$1 $hlp</h2>
-		$warn
-		$firstmsg
-	EOF
+	echo "<title>$1</title>
+<style type=\"text/css\">
+$LOCAL_STYLE
+</style>"
+	load_thm default.thm
+	echo "</head>
+<body $act>"
+	menu_setup "top" "$TOP_MENU"
+	mktt tt_help "Get a descriptive help"
+	mktt tt_settings "$warn_tt"
+	echo "<h2 class=\"title\">$1 $hlp</h2>
+$warn
+$firstmsg"
 }
 
 md5() {

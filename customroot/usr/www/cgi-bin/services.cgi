@@ -11,10 +11,10 @@ CONFF=/etc/inetd.conf
 pg=$(basename $SCRIPT_NAME)
 action=${pg:0:3}
 
-for i in $(ls -r $CONFD); do
-	if $(grep -q "^TYPE=$action" $CONFD/$i); then
-		srv="$srv ${i:3}" 
-	fi
+# one grep for all the init scripts (was one subshell and grep each)
+for i in $(grep -l "^TYPE=$action" $CONFD/S* | sort -r); do
+	i=${i##*/}
+	srv="$srv ${i:3}"
 done
 
 case $action in
@@ -50,7 +50,8 @@ cat<<-EOF
 EOF
 
 for i in $srv; do
-	eval $(grep '^DESC=' $CONFD/S??$i)
+	NEED_ALTF_DIR=0
+	eval $(grep -E '^(DESC|NEED_ALTF_DIR)=' $CONFD/S??$i)
 
 	chkf=""
 	if test -x /etc/init.d/S??$i; then
@@ -72,10 +73,13 @@ for i in $srv; do
 	fi
 
 	if test -f $PWD/${i}.cgi; then
-		NEED_ALTF_DIR=0; dis_wait=""
-		eval $(grep '^NEED_ALTF_DIR=' $CONFD/S??$i)
-		if test $NEED_ALTF_DIR = 1; then
-			if ! aufs.sh -s >& /dev/null; then dis_wait=disabled; fi
+		dis_wait=""
+		if test "$NEED_ALTF_DIR" = 1; then
+			# ask aufs.sh once for the whole page
+			if test -z "$altf_dir"; then
+				if aufs.sh -s >& /dev/null; then altf_dir=yes; else altf_dir=no; fi
+			fi
+			if test $altf_dir = no; then dis_wait=disabled; fi
 		fi
 		conf="<td><input $dis_wait type="submit" name=$i value="Configure"></td>"
 	else

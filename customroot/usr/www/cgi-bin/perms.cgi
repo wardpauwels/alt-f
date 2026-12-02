@@ -27,10 +27,13 @@ browse="$(httpd -d "$browse")"
 esc_browse=$(httpd -e "$browse")
 
 # get the fs type
+# an empty or relative path ends in "." (dirname . is .): stop there, it is
+# checked against /mnt below; without this the loop never ended
 tmp="$browse"
-while ! mountpoint -q "$tmp"; do
+while test "$tmp" != "/" -a "$tmp" != "." && ! mountpoint -q "$tmp"; do
 	tmp=$(dirname "$tmp")
 done
+if test "$tmp" = "."; then tmp="/"; fi
 
 if test "$tmp" != "/"; then
 	TYPE=$(grep $tmp /proc/mounts | cut -d" " -f3)

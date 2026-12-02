@@ -48,7 +48,29 @@ upstream is gone).
 - About page: current boxes, versions of the main components, working
   links; it now needs a login.
 
+### Performance
+
+Measured in QEMU on all 68 read-only web pages: 56% fewer processes
+started per page (6052 → 2641) and 41% less time (51.6 → 30.5 s).
+
+- The code every page runs (login check, theme, menu, page header, the
+  "save settings" warning) uses shell builtins instead of a chain of
+  programs, and no longer starts a second shell for the settings check.
+- Status page: CPU use read from `/proc/stat` instead of `top`, which
+  scanned every process twice and paused 0.1 s; System and Network
+  sections read `/proc` and `/sys` directly; `smbstatus` and `showmount`
+  only run when Samba or NFS do; autorefresh returns just the section.
+- Services pages: 107 → 14 processes.
+- Browsers keep the theme files and images: the web server sends ETag,
+  Last-Modified and Date, and the theme links carry a tag that changes on
+  every boot, so a firmware update still loads the new files.
+- Kernel: mq-deadline I/O scheduler for the disks (was none), so large
+  writes don't hold up reads.
+
 ### Fixes
+
+- Folder permissions page (`perms.cgi`) opened without a folder, or with a
+  relative one, never finished and kept using CPU until a reboot.
 
 - Boot: DHCP lease renewal, TLS certificate creation, cron and atd.
 - Stopping NFS no longer hangs (disk wizard, eject, StopAll).
