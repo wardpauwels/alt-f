@@ -5,13 +5,13 @@
 To use Alt-F you can use its administering web pages, directing a
 web browser to the box default IP.
 
-The web pages were tested with Chrome and Firefox, if you are using another browser
-and find that something is not OK, try first with Firefox and than report back or,
-preferably, send a patch.
+The web pages work with current browsers (Firefox, Chrome, Edge, Safari),
+also on phones. The default "modern" theme has a side menu with collapsible
+groups and light, dark or automatic colours (the button at the bottom of
+the menu); the older "dull" theme can be chosen in System->Utilities, Theme.
 
-With the web pages, which are very crude and rude, you can do most of
-the administrative tasks. One of the most likely causes for failures in
-the web pages are spaces in file names and browser caching. Please send a
+With the web pages you can do most of the administrative tasks.
+One of the most likely causes for failures in the web pages are spaces in file names and browser caching. Please send a
 report and a patch.
 
 ONLINE HELP
@@ -67,11 +67,12 @@ Alt-F status page. To go to any other page you have to setup and confirm
 an administrative password. The 'root' user (the linux Administrator)
 password will be the same.
 
-You can then login using telnet or ssh and change the root password
-using the "passwd" command. Note that if you later change the password
+You can then login using ssh and change the root password using the
+"passwd" command (telnet is disabled by default; it can be enabled in
+Services->Network, inetd). Note that if you later change the password
 using the web page, than the root password will also be changed, so the
 recommend procedure is to first set up a web password and then login
-using telnet or ssh and change the root password.
+using ssh and change the root password.
 
 The first time that you use the web pages or change the password, you
 will be guided through a small set of pages, being prompted for a few
