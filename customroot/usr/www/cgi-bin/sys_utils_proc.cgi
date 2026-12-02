@@ -50,7 +50,7 @@ showlog() {
 	echo "<pre>"
 
 	if test -n "$filter_str"; then
-		pat=$(httpd -d $filter_str)
+		pat=$(httpd -d "$filter_str")
 		cat $1 | grep -iE "$pat" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g; s/'"'"'/\&#39;/g'
 	else
 		cat $1 | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g; s/'"'"'/\&#39;/g'

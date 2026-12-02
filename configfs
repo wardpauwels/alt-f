@@ -118,6 +118,13 @@ fi
 find customroot/ \( -name \*~ -o -name .directory -o -name \.*kate-swp \) -delete
 cp -a --remove-destination customroot/* $1/
 find $1 -depth -name .svn -exec rm -rf {} \;
+# empty directories of customroot, which git can't record: the /init mount
+# points (squash-rd boot: pivot_root moves the old root to /boot), dropbear
+# host keys and nfs exports.d
+for d in boot newroot/rootmnt rootmnt/ro rootmnt/rw etc/dropbear etc/exports.d; do
+	mkdir -p $1/$d
+done
+chmod 700 $1/etc/dropbear
 
 # 3-but some files in customroot might belong to packages not currently
 # configured, remove them in this case

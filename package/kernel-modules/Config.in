@@ -12,10 +12,7 @@ choice
 		Selects CPU Architecture
 
 	config BR2_PACKAGE_KERNEL_MODULES_ARMV5
-	bool "armv5: DNS-320/320L/321/323/325"
-
-	config BR2_PACKAGE_KERNEL_MODULES_ARMV7
-	bool "armv7: DNS-327L"
+	bool "armv5: DNS-320/320L/325/DNR-322L"
 
 endchoice
 

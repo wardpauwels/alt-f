@@ -47,7 +47,7 @@ else
 	sed -i 's/.*\(presentation_url=.*$\)/#\1/' $CONFF
 fi
 
-sed -i 's/.*friendly_name=.*$/friendly_name='"$(httpd -d $friendly_name)"'/' $CONFF
+sed -i 's/.*friendly_name=.*$/friendly_name='"$(httpd -d "$friendly_name")"'/' $CONFF
 sed -i 's/^enable_tivo=.*$/enable_tivo='$enable_tivo'/' $CONFF
 sed -i 's/^strict_dlna=.*$/strict_dlna='$strict_dlna'/' $CONFF
 sed -i 's/^#force_rescan=.*$/#force_rescan='$force_rescan'/' $CONFF
@@ -66,7 +66,7 @@ for i in $(seq 1 $cnt); do
 		else
 			type="$type,"
 		fi
-		s=$(httpd -d $d)
+		s=$(httpd -d "$d")
 		if ! test -d "$s"; then
 			sed -i -e '/^!#!media_dir=.*$/d' \
 				-e 's/^#!#\(media_dir=.*$\)/\1/' $CONFF

@@ -90,7 +90,7 @@ elif test "$create_dir" = "CreateDir"; then
         msg "You must select a filesystem"
 	fi
 
-	part=$(httpd -d $part)
+	part=$(httpd -d "$part")
 	mp="$(awk '/\/dev\/'$part'[[:space:]]/{print $2}' /proc/mounts)"
 	mkdir -p "$mp"/Users
 	ln -sf "$mp"/Users /home

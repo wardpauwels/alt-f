@@ -1,0 +1,20 @@
+--- busybox-orig/libbb/printable_string.c	2023-01-05 15:29:10.000000000 +0000
++++ busybox/libbb/printable_string.c	2026-12-02 11:10:52.948128875 +0000
+@@ -28,8 +28,6 @@
+ 		}
+ 		if (c < ' ')
+ 			break;
+-		if (c >= 0x7f)
+-			break;
+ 		s++;
+ 	}
+ 
+@@ -42,7 +40,7 @@
+ 			unsigned char c = *d;
+ 			if (c == '\0')
+ 				break;
+-			if (c < ' ' || c >= 0x7f)
++			if (c < ' ')
+ 				*d = '?';
+ 			d++;
+ 		}

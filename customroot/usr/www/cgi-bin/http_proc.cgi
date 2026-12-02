@@ -38,7 +38,7 @@ for i in $(seq 1 $httpd_cnt); do
 	remip=$(eval echo \$remip_$i)
 
 	if test -n "$remip"; then
-		remip=$(httpd -d $remip)
+		remip=$(httpd -d "$remip")
 		nip=$(echo $remip | cut -d/ -f1)
 		nnetwork=$(echo $remip | cut -d/ -f2)
 

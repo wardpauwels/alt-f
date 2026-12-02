@@ -88,7 +88,7 @@ if test -n "$Submit"; then
 
 	if test -n "$tftproot"; then
 		sed -i '/tftp-root/d' $CONF_F
-		echo "tftp-root=\"$(httpd -d $tftproot)\"" >> $CONF_F
+		echo "tftp-root=\"$(httpd -d "$tftproot")\"" >> $CONF_F
 	fi
 
 	sed -i '/log-queries/d' $CONF_F

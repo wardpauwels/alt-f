@@ -1,0 +1,95 @@
+--- busybox-orig/networking/ntpd.c	2026-02-07 19:41:20.000000000 +0000
++++ busybox/networking/ntpd.c	2026-12-02 11:10:52.944349432 +0000
+@@ -79,6 +79,7 @@
+ //usage:       "NTP client/server\n"
+ //usage:     "\n	-d[d]	Verbose"
+ //usage:     "\n	-n	Run in foreground"
++//usage:     "\n	-s	Step clock now and quit, implies -qn"
+ //usage:     "\n	-q	Quit after clock is set"
+ //usage:     "\n	-N	Run at high priority"
+ //usage:     "\n	-w	Do not set time (only query peers), implies -n"
+@@ -367,13 +368,14 @@
+ 	OPT_N = (1 << 2),
+ 	OPT_x = (1 << 3),
+ 	OPT_k = (1 << 4) * ENABLE_FEATURE_NTP_AUTH,
++	OPT_s = (1 << (4+ENABLE_FEATURE_NTP_AUTH)), /* Alt-F */
+ 	/* Insert new options above this line. */
+ 	/* Non-compat options: */
+-	OPT_w = (1 << (4+ENABLE_FEATURE_NTP_AUTH)),
+-	OPT_p = (1 << (5+ENABLE_FEATURE_NTP_AUTH)),
+-	OPT_S = (1 << (6+ENABLE_FEATURE_NTP_AUTH)),
+-	OPT_l = (1 << (7+ENABLE_FEATURE_NTP_AUTH)) * ENABLE_FEATURE_NTPD_SERVER,
+-	OPT_I = (1 << (8+ENABLE_FEATURE_NTP_AUTH)) * ENABLE_FEATURE_NTPD_SERVER,
++	OPT_w = (1 << (5+ENABLE_FEATURE_NTP_AUTH)),
++	OPT_p = (1 << (6+ENABLE_FEATURE_NTP_AUTH)),
++	OPT_S = (1 << (7+ENABLE_FEATURE_NTP_AUTH)),
++	OPT_l = (1 << (8+ENABLE_FEATURE_NTP_AUTH)) * ENABLE_FEATURE_NTPD_SERVER,
++	OPT_I = (1 << (9+ENABLE_FEATURE_NTP_AUTH)) * ENABLE_FEATURE_NTPD_SERVER,
+ 	/* We hijack some bits for other purposes */
+ 	OPT_qq = (1 << 31),
+ };
+@@ -1502,7 +1504,7 @@
+ 	/* There are two main regimes: when the
+ 	 * offset exceeds the step threshold and when it does not.
+ 	 */
+-	if (abs_offset > STEP_THRESHOLD) {
++	if (abs_offset > STEP_THRESHOLD || (option_mask32 & OPT_s)) {
+ 		/* Step the time and clamp down the poll interval.
+ 		 *
+ 		 * In NSET state an initial frequency correction is
+@@ -1527,6 +1529,7 @@
+ 		VERB4 bb_error_msg("stepping time by %+f; poll_exp=MINPOLL", offset);
+ 		step_time(offset);
+ 		if (option_mask32 & OPT_q) {
++			printf("%+f\n", offset); /* Alt-F: fsntp reads it */
+ 			/* We were only asked to set time once. Done. */
+ 			exit(0);
+ 		}
+@@ -1982,6 +1985,12 @@
+ 	}
+ 
+ 	p->reachable_bits |= 1;
++
++	/* Alt-F: -qw, print the offset of the first reply and quit */
++	if ((option_mask32 & OPT_q) && (option_mask32 & OPT_w)) {
++		printf("%+f\n", offset);
++		exit(0);
++	}
+ 	if ((MAX_VERBOSE && G.verbose) || (option_mask32 & OPT_w)) {
+ 		bb_error_msg("reply from %s: offset:%+f delay:%f status:0x%02x strat:%d refid:0x%08x rootdelay:%f reach:0x%02x",
+ 			p->p_dotted,
+@@ -2292,6 +2301,7 @@
+ 	opts = getopt32(argv, "^"
+ 			"nqNx" /* compat */
+ 			IF_FEATURE_NTP_AUTH("k:")  /* compat */
++			"s" /* Alt-F */
+ 			"wp:*S:"IF_FEATURE_NTPD_SERVER("l") /* NOT compat */
+ 			IF_FEATURE_NTPD_SERVER("I:") /* compat */
+ 			"d" /* compat */
+@@ -2299,6 +2309,7 @@
+ 				"\0"
+ 				"=0"      /* should have no arguments */
+ 				":dd:wn"  /* -d: counter; -p: list; -w implies -n */
++				":snq"    /* Alt-F: -s implies -n -q */
+ 				IF_FEATURE_NTPD_SERVER(":Il") /* -I implies -l */
+ 			IF_FEATURE_NTP_AUTH(, &key_file_path)
+ 			, &peers, &G.script_name
+@@ -2679,6 +2690,18 @@
+ 	} /* while (!bb_got_signal) */
+ 
+ 	remove_pidfile_std_path_and_ext("ntpd");
++	{
++		/* Alt-F: take the kernel out of PLL mode, the clock drifts
++		 * if it is not regularly synced afterwards */
++		struct timex tmx;
++		memset(&tmx, 0, sizeof(tmx));
++		adjtimex(&tmx);
++		tmx.modes = ADJ_STATUS | ADJ_TIMECONST;
++		tmx.status &= ~STA_PLL;
++		tmx.constant = 0;
++		if (adjtimex(&tmx) < 0)
++			bb_simple_perror_msg("adjtimex unsetting kernel PLL mode");
++	}
+ 	kill_myself_with_sig(bb_got_signal);
+ }
+ 

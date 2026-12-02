@@ -10,7 +10,8 @@ SETF=/var/run/settings_saved
 
 sinit() {
 	if ! test -d $CROND; then mkdir -p $CROND; fi
-	if ! test -e $CRONF; then touch -r $SETF $CRONF; fi
+	# no settings_saved without settings in flash (first boot)
+	if ! test -e $CRONF; then touch -r $SETF $CRONF 2> /dev/null || touch $CRONF; fi
 }
 
 . /etc/init.d/common 

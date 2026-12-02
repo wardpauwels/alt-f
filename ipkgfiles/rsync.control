@@ -1,6 +1,6 @@
 Package: rsync
 Description: File transfer program to keep remote files in sync.
-Version: 3.3.0
+Version: 3.5.2
 Depends: ipkg, popt, libiconv, openssl
 Architecture: arm
 Priority: optional

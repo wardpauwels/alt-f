@@ -73,6 +73,9 @@ istart() {
 }
 
 istop() {
+	# nfsd are kernel threads, which on recent kernels ignore signals:
+	# ask the kernel to stop them, else 'stop' below waits for them forever
+	rpc.nfsd 0 2> /dev/null
 	stop nfsd 2
 	stop rpc.mountd
 	exportfs -au

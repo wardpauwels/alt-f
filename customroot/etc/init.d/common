@@ -37,7 +37,8 @@ Use menu Packages->Alt-F to install Alt-F packages folder if you have not yet do
 fi
 
 if test "$1" = "init"; then
-	if a=$(type sinit) && test "$a" = "sinit is a shell function"; then
+	# old busybox ash says "sinit is a shell function", 1.38 "sinit is a function"
+	if a=$(type sinit 2> /dev/null) && echo "$a" | grep -q "function"; then
 		echo -n "Initializing $(basename $0): "
 		sinit
 		omsg $?
@@ -332,9 +333,14 @@ stop() {
 		cnt=60
 		while status $1 >& /dev/null; do
 			usleep 200000
-			if test $((--cnt)) = "0"; then
+			cnt=$((cnt - 1))
+			if test $cnt = "0"; then
 				echo -n "FORCE "
-				stop $1 9
+				start-stop-daemon -K -q -o -s 9 $RC_START_STOP $STOP_ARGS
+			elif test $cnt -le -30; then
+				# can't be killed (e.g. kernel threads): don't hang the caller
+				echo -n "GIVING UP "
+				break
 			fi
 		done
 		stoprequired $1 $REQUIRE

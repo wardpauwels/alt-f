@@ -391,9 +391,11 @@ create_raid() {
 		done
 	fi
 
-	opts="--chunk=512"; 
+	# a chunk size only applies to striped levels; mdadm >= 4 refuses it for linear/raid1
+	opts=""
 	case "$1" in
 		linear|raid0)
+			if test "$1" = raid0; then opts="--chunk=512"; fi
 			if test $ndisks = 3; then
 				spare="/dev/${usb}$2"
 			fi
@@ -407,7 +409,7 @@ create_raid() {
 				ndisks=2
 			fi
 			;;
-		raid5)  opts="$opts --bitmap=internal"
+		raid5)  opts="--chunk=512 --bitmap=internal"
 			if test $ndisks = 3; then
 				spare="/dev/${usb}$2"
 			fi

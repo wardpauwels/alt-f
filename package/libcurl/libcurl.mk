@@ -9,25 +9,26 @@
 # is it still API compatible? They say at https://ec.haxx.se/libcurl/libcurl-api:
 #The last time we changed the API in an non-compatible way was for 7.16.0 in 2006
 # and we plan to never do it again... so have they maintained their promise?
-LIBCURL_VERSION = 7.68.0
-LIBCURL_SOURCE = curl-$(LIBCURL_VERSION).tar.xz
-LIBCURL_SITE = https://curl.haxx.se/download
+LIBCURL_VERSION = 8.23.0
+LIBCURL_SOURCE = curl-$(LIBCURL_VERSION).tar.gz
+LIBCURL_SITE = https://curl.se/download
 
 LIBCURL_INSTALL_STAGING = YES
 LIBCURL_LIBTOOL_PATCH = NO
-LIBCURL_CONF_OPT = --disable-verbose --disable-manual --enable-hidden-symbols --disable-static
+LIBCURL_CONF_OPT = --disable-verbose --disable-manual --enable-hidden-symbols --disable-static \
+	--without-libpsl --without-libidn2 --without-zstd --without-brotli \
+	--without-nghttp2 --without-nghttp3 --without-ngtcp2 --without-libssh2 --without-librtmp
 
 ifeq ($(BR2_PACKAGE_OPENSSL),y)
 LIBCURL_DEPENDENCIES += openssl
-LIBCURL_CONF_ENV += ac_cv_lib_crypto_CRYPTO_lock=yes
 # configure adds the cross openssl dir to LD_LIBRARY_PATH which screws up
 # native stuff during the rest of configure when target == host.
 # Fix it by setting LD_LIBRARY_PATH to something sensible so those libs
 # are found first.
 LIBCURL_CONF_ENV += LD_LIBRARY_PATH=$$LD_LIBRARY_PATH:/lib:/usr/lib
-LIBCURL_CONF_OPT += --with-ssl=$(STAGING_DIR)/usr --with-random=/dev/urandom --with-ca-bundle=/etc/ssl/ca-bundle.crt
+LIBCURL_CONF_OPT += --with-openssl=$(STAGING_DIR)/usr --with-random=/dev/urandom --with-ca-bundle=/etc/ssl/ca-bundle.crt
 else
-LIBCURL_CONF_OPT += --without-ssl
+LIBCURL_CONF_OPT += --without-ssl --without-openssl
 endif
 
 ifeq ($(BR2_INET_IPV6),y)

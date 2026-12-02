@@ -21,17 +21,17 @@ if test "$def_dir" = "yes"; then
 	for i in $(seq 1 $cnt); do
 		d="$(eval echo \$sdir_$i)"
 		if test -z "$d"; then continue; fi
-		if ! test -d "$(httpd -d $d)"; then
+		if ! test -d "$(httpd -d "$d")"; then
 			msg "At least one directory does not exists."
 		fi
-		s=$(httpd -d $d)
+		s=$(httpd -d "$d")
 		n=$(basename "$s")
 		t=$(mktemp -p $DEF_DIR "$n"-XXXXXX)
 		ln -sf "$s" "$t"
 	done
-	sed -i 's|^servername.*|servername '"$(httpd -d $sname)"'|' $CONFF
+	sed -i 's|^servername.*|servername '"$(httpd -d "$sname")"'|' $CONFF
 else
-	share="$(httpd -d $sdir_1)"
+	share="$(httpd -d "$sdir_1")"
 	sed -i 's|^mp3_dir.*$|mp3_dir '"$share"'|' $CONFF
 fi
 

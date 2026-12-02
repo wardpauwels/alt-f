@@ -1,0 +1,169 @@
+diff -ruN a/util-linux/fdisk.c b/util-linux/fdisk.c
+--- busybox-orig/util-linux/fdisk.c	2026-05-13 02:10:19.000000000 +0000
++++ busybox/util-linux/fdisk.c	2026-12-02 11:10:52.943481738 +0000
+@@ -2068,15 +2068,24 @@
+ static void
+ list_disk_geometry(void)
+ {
+-	list_disk_name_and_sizes();
+-	printf(
+-		"%u cylinders, %u heads, %u sectors/track\n"
+-		"Units: %ss of %u * %u = %u bytes\n"
+-		"\n",
+-		g_cylinders, g_heads, g_sectors,
++	/* Alt-F: busybox 1.20 layout, parsed by the Alt-F disk scripts */
++	ullong bytes = ((ullong)total_number_of_sectors << 9);
++	long megabytes = bytes / 1000000;
++
++	if (megabytes < 10000)
++		printf("\nDisk %s: %lu MB, %llu bytes\n",
++			disk_device, megabytes, bytes);
++	else
++		printf("\nDisk %s: %lu.%lu GB, %llu bytes\n",
++			disk_device, megabytes/1000, (megabytes/100)%10, bytes);
++	printf("%u heads, %u sectors/track, %u cylinders",
++		g_heads, g_sectors, g_cylinders);
++	if (units_per_sector == 1)
++		printf(", total %"SECT_FMT"u sectors",
++			total_number_of_sectors / (sector_size/512));
++	printf("\nUnits = %ss of %u * %u = %u bytes\n\n",
+ 		str_units(),
+-		units_per_sector, sector_size, units_per_sector * sector_size
+-	);
++		units_per_sector, sector_size, units_per_sector * sector_size);
+ }
+ 
+ /*
+@@ -2260,17 +2269,18 @@
+ 	w = strlen(disk_device);
+ 	if (w && isdigit(disk_device[w-1]))
+ 		w++;
+-	if (w < 7)
+-		w = 7;
++	if (w < 5)
++		w = 5;
+ 
+-	printf("%-*s Boot StartCHS    EndCHS        StartLBA     EndLBA    Sectors  Size Id Type\n",
+-		   w-1, "Device");
++	/* Alt-F: busybox 1.20 layout, parsed by the Alt-F disk scripts */
++	//            1 12345678901 12345678901 12345678901  12
++	printf("%*s Boot      Start         End      Blocks  Id System\n",
++		   w+1, "Device");
+ 
+ 	for (i = 0; i < g_partitions; i++) {
+ 		const struct partition *p;
+ 		const struct pte *pe = &ptes[i];
+ 		char boot4[4];
+-		char numstr6[6];
+ 		sector_t start_sect;
+ 		sector_t end_sect;
+ 		sector_t nr_sects;
+@@ -2292,24 +2302,26 @@
+ 		if (nr_sects != 0)
+ 			end_sect += nr_sects - 1;
+ 
+-		smart_ulltoa5((ullong)nr_sects * sector_size,
+-			numstr6, " KMGTPEZY")[0] = '\0';
++		{
++			sector_t pblocks = nr_sects;
++			unsigned podd = 0;
++
++			if (sector_size < 1024) {
++				pblocks /= (1024 / sector_size);
++				podd = nr_sects % (1024 / sector_size);
++			}
++			if (sector_size > 1024)
++				pblocks *= (sector_size / 1024);
+ 
+-#define SFMT SECT_FMT
+-		//      Boot StartCHS    EndCHS        StartLBA     EndLBA    Sectors  Size Id Type
+-		printf("%s%s %-11s"/**/" %-11s"/**/" %10"SFMT"u %10"SFMT"u %10"SFMT"u %s %2x %s\n",
+-			partname(disk_device, i+1, w+2),
+-			boot4,
+-			chs_string11(p->cyl, p->head, p->sector),
+-			chs_string11(p->end_cyl, p->end_head, p->end_sector),
+-			start_sect,
+-			end_sect,
+-			nr_sects,
+-			numstr6,
+-			p->sys_ind,
+-			partition_type(p->sys_ind)
+-		);
+-#undef SFMT
++			printf("%s  %c %11"SECT_FMT"u %11"SECT_FMT"u %11"SECT_FMT"u%c %2x %s\n",
++				partname(disk_device, i+1, w+2),
++				boot4[0],
++				(sector_t) cround(start_sect),
++				(sector_t) cround(end_sect),
++				pblocks, podd ? '+' : ' ',
++				p->sys_ind,
++				partition_type(p->sys_ind));
++		}
+ 		check_consistency(p, i);
+ 	}
+ 
+diff -ruN a/util-linux/fdisk_gpt.c b/util-linux/fdisk_gpt.c
+--- busybox-orig/util-linux/fdisk_gpt.c	2026-04-17 15:44:06.000000000 +0000
++++ busybox/util-linux/fdisk_gpt.c	2026-12-02 11:10:52.943947595 +0000
+@@ -96,11 +96,34 @@
+ #endif
+ }
+ 
++/* Alt-F: gdisk-like type codes, parsed by the Alt-F disk scripts */
++static unsigned
++gpt_type(const uint8_t *g)
++{
++	static const struct { const char *guid; unsigned code; } types[] = {
++		{ "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7", 0x0700 }, /* Microsoft basic data */
++		{ "0FC63DAF-8483-4772-8E79-3D69D8477DE4", 0x8300 }, /* Linux filesystem */
++		{ "0657FD6D-A4AB-43C4-84E5-0933C84B4F4F", 0x8200 }, /* Linux swap */
++		{ "A19D880F-05FC-4D3B-A006-743F0F84911E", 0xfd00 }, /* Linux RAID */
++		{ "E6D6D379-F507-44C2-A23C-238F2A3DF928", 0x8e00 }, /* Linux LVM */
++	};
++	char buf[37]; /* 36 chars + NUL */
++	unsigned i;
++
++	snprintf(buf, sizeof(buf),
++		"%02X%02X%02X%02X-%02X%02X-%02X%02X-%02X%02X-%02X%02X%02X%02X%02X%02X",
++		g[3], g[2], g[1], g[0], g[5], g[4], g[7], g[6],
++		g[8], g[9], g[10], g[11], g[12], g[13], g[14], g[15]);
++	for (i = 0; i < ARRAY_SIZE(types); i++)
++		if (strcmp(buf, types[i].guid) == 0)
++			return types[i].code;
++	return 0xffff;
++}
++
+ static void
+ gpt_list_table(int xtra UNUSED_PARAM)
+ {
+ 	int i;
+-	char numstr6[6];
+ 
+ 	list_disk_name_and_sizes();
+ 	printf("Logical sector size: %u\n", sector_size);
+@@ -123,19 +146,17 @@
+  * and then (code>>8) matches what you need to put into MBR's type field for such a partition.
+  * To print those codes, we'd need a GUID lookup table. Lets just drop the "Code" column instead:
+  */
+-	puts("Number  Start (sector)    End (sector)  Size Name");
+-	//    123456 123456789012345 123456789012345 12345 abc
++	/* Alt-F: busybox 1.20 + Alt-F layout, parsed by the Alt-F disk scripts */
++	puts("   Device  Start (sector)    End (sector)  Size (sectors)   Code  Name");
+ 	for (i = 0; i < G.gpt_n_parts; i++) {
+ 		gpt_partition *p = gpt_part(i);
+ 		if (p->lba_start) {
+-			smart_ulltoa5((1 + SWAP_LE64(p->lba_end) - SWAP_LE64(p->lba_start)) * sector_size,
+-				numstr6, " KMGTPEZY")[0] = '\0';
+-			printf("%6u %15llu %15llu %s ",
+-				i + 1,
++			printf("%s%u %15llu %15llu %15llu   %04x  ",
++				disk_device, i + 1,
+ 				(ullong)SWAP_LE64(p->lba_start),
+ 				(ullong)SWAP_LE64(p->lba_end),
+-				numstr6
+-			);
++				(ullong)(1 + SWAP_LE64(p->lba_end) - SWAP_LE64(p->lba_start)),
++				gpt_type(p->type_guid));
+ 			gpt_print_wide36(p->name36);
+ 			bb_putchar('\n');
+ 		}

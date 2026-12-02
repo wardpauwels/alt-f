@@ -2,7 +2,7 @@ Package: libcurl
 Description: A tool for getting files from FTP, HTTP, Gopher,
  Telnet, and Dict servers, using any of the supported protocols.
 Depends: ipkg, openssl
-Version: 7.68.0-1
+Version: 8.23.0
 Architecture: arm
 Priority: optional
 Section: admin

@@ -4,7 +4,7 @@
 #
 ############################################################
 
-RSYNC_VERSION:=3.3.0
+RSYNC_VERSION:=3.5.2
 RSYNC_SOURCE:=rsync-$(RSYNC_VERSION).tar.gz
 RSYNC_SITE := https://download.samba.org/pub/rsync/src
 
@@ -24,7 +24,7 @@ endif
 RSYNC_DEPENDENCIES:=uclibc popt
 
 RSYNC_CONF_OPT:=$(DISABLE_IPV6) --disable-md2man \
-	--disable-xxhash --disable-zstd --disable-lz4
+	--disable-xxhash --disable-zstd --disable-lz4 --disable-idn
 
 RSYNC_CONF_ENV:= CFLAGS="$(TARGET_CFLAGS) $(BR2_PACKAGE_RSYNC_OPTIM)" \
 	rsync_cv_HAVE_SOCKETPAIR=yes

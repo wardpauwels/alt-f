@@ -4,7 +4,7 @@
 #
 ############################################################
 
-CRYPTODEV_VERSION:=1.13
+CRYPTODEV_VERSION:=1.14
 CRYPTODEV_SOURCE:=cryptodev-linux-$(CRYPTODEV_VERSION).tar.gz
 CRYPTODEV_SITE:=https://github.com/cryptodev-linux/cryptodev-linux/archive/refs/tags
 

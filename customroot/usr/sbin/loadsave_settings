@@ -429,7 +429,14 @@ case "$board" in
 		AMTD=/dev/mtdblock6
 		AMTDR=/dev/mtd6
 		;;
-	qemu|DNS-323-[ABC]1|DNS-321-Ax)
+	qemu) # scripts/qemu-boot-test.sh: NOR flash, the same jffs2 code as the DNS-320/325
+		fs_type="jffs2"
+		MTD=/dev/mtdblock0
+		MTDR=/dev/mtd0
+		AMTD=/dev/mtdblock1
+		AMTDR=/dev/mtd1
+		;;
+	DNS-323-[ABC]1|DNS-321-Ax)
 		fs_type="minix"
 		MTD=/dev/mtdblock0
 		AMTD=/dev/mtdblock1

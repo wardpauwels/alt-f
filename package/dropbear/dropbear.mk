@@ -4,7 +4,7 @@
 #
 ###########################################################
 
-DROPBEAR_VERSION = 2024.85
+DROPBEAR_VERSION = 2026.94
 DROPBEAR_SOURCE = dropbear-$(DROPBEAR_VERSION).tar.bz2
 DROPBEAR_SITE = https://matt.ucc.asn.au/dropbear/releases
 

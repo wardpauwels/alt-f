@@ -4,9 +4,9 @@
 #
 #############################################################
 
-DNSMASQ_VERSION:=2.75
-DNSMASQ_SITE:=http://thekelleys.org.uk/dnsmasq
-DNSMASQ_SOURCE:=dnsmasq-$(DNSMASQ_VERSION).tar.gz
+DNSMASQ_VERSION:=2.93
+DNSMASQ_SITE:=https://thekelleys.org.uk/dnsmasq
+DNSMASQ_SOURCE:=dnsmasq-$(DNSMASQ_VERSION).tar.xz
 DNSMASQ_DIR:=$(BUILD_DIR)/dnsmasq-$(DNSMASQ_VERSION)
 DNSMASQ_BINARY:=dnsmasq
 DNSMASQ_TARGET_BINARY:=usr/sbin/dnsmasq
@@ -39,7 +39,7 @@ $(DL_DIR)/$(DNSMASQ_SOURCE):
 	$(call DOWNLOAD,$(DNSMASQ_SITE),$(DNSMASQ_SOURCE))
 
 $(DNSMASQ_DIR)/.source: $(DL_DIR)/$(DNSMASQ_SOURCE)
-	$(ZCAT) $(DL_DIR)/$(DNSMASQ_SOURCE) | tar -C $(BUILD_DIR) $(TAR_OPTIONS) -
+	$(XZCAT) $(DL_DIR)/$(DNSMASQ_SOURCE) | tar -C $(BUILD_DIR) $(TAR_OPTIONS) -
 	toolchain/patch-kernel.sh $(DNSMASQ_DIR) package/dnsmasq/ \*.patch
 	touch $@
 
@@ -57,7 +57,7 @@ $(DNSMASQ_DIR)/src/$(DNSMASQ_BINARY): $(DNSMASQ_DIR)/.source $(DNSMASQ_DBUS)
 	touch -c $@
 
 $(TARGET_DIR)/$(DNSMASQ_TARGET_BINARY): $(DNSMASQ_DIR)/src/$(DNSMASQ_BINARY)
-	$(MAKE) DESTDIR=$(TARGET_DIR) PREFIX=/usr -C $(DNSMASQ_DIR) install-common
+	$(INSTALL) -D -m 0755 $(DNSMASQ_DIR)/src/$(DNSMASQ_BINARY) $(TARGET_DIR)/$(DNSMASQ_TARGET_BINARY)
 	$(STRIPCMD) $(TARGET_DIR)/$(DNSMASQ_TARGET_BINARY)
 	mkdir -p $(TARGET_DIR)/var/lib/misc
 	# Isn't this vulnerable to symlink attacks?

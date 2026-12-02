@@ -1,6 +1,6 @@
 Package: kernel-modules
 Description: Aditional linux kernel modules for the DNS-320/320L/321/323/325
-Version: 4.14.268
+Version: 6.12.120
 Depends: ipkg
 Architecture: armv5
 Priority: required

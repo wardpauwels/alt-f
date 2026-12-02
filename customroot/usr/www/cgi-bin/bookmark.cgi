@@ -8,7 +8,7 @@ eval $(echo -n $QUERY_STRING | tr '\r' '\n' | sed -e 's/'"'"'/%27/g' | \
 		$1~/^[a-zA-Z][a-zA-Z0-9_]*$/ {
 		printf "%s=%c%s%c\n",$1,39,$2,39}')
 
-url=$(httpd -d $url)
+url=$(httpd -d "$url")
 
 #debug
 #exit 0
@@ -17,7 +17,7 @@ if test -z "$add" -a -z "$rm"; then
 	gotopage $(basename $url _proc.cgi).cgi
 
 elif test -n "$add"; then
-	title=$(httpd -d $add)
+	title=$(httpd -d "$add")
 	if echo "$url" | grep -qE 'https?://'; then
 		url="/cgi-bin/embed.cgi?name=$title?site=$(url_encode $url)"
 	fi
@@ -34,7 +34,7 @@ elif test -n "$add"; then
 	EOF
 
 elif test -n "$rm"; then
-	title=$(httpd -d $rm)
+	title=$(httpd -d "$rm")
 	if test -n "$title"; then
 		if test "$title" = "all"; then
 			sed -ni '1,/<hr>/p' Shortcuts.men

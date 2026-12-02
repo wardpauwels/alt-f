@@ -102,7 +102,7 @@ elif test "$install" = "Install"; then
 	write_header "Installing Entware"
 	busy_cursor_start
 
-	feed=$(httpd -d $feed_1)
+	feed=$(httpd -d "$feed_1")
 	echo "<p><strong>Downloading...</strong></p><pre>"
 	if ! wget $feed/installer/generic.sh -O /tmp/generic.sh; then
 		echo "</pre><p><strong>Downloading the installer from $feed failed.</strong></p>"

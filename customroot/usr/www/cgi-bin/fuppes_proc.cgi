@@ -22,7 +22,7 @@ subd="<shared_objects>"
 for i in $(seq 1 $cnt); do
 	d="$(eval echo \$sdir_$i)"
 	if test -z "$d"; then continue; fi
-	s=$(httpd -d $d)
+	s=$(httpd -d "$d")
 	if ! test -d "$s"; then
 		sed -i -e 's/^##!##//' -e '/<!!#!!dir/d' $CONFF # undo changes
 		msg "At least one directory does not exist."

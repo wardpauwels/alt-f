@@ -8,7 +8,8 @@ raid() {
 	pair2=$4
 	pair3=$5
 
-	opts="--chunk=512"
+	# a chunk size only applies to striped levels; mdadm >= 4 refuses it for linear/raid1
+	opts=""
 	rspare=""
 
 	case "$level" in
@@ -27,6 +28,7 @@ raid() {
 		raid0)
 			pair2="/dev/$pair2"
 			pair3=""
+			opts="--chunk=512"
 			ndevices=2
 			;;
 
@@ -54,7 +56,7 @@ raid() {
 			else
 				pair3="/dev/$pair3"
 			fi
-			opts="$opts --bitmap=internal"
+			opts="--chunk=512 --bitmap=internal"
 			ndevices=3
 			;;
 

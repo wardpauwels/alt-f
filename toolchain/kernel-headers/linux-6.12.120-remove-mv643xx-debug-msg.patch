@@ -1,0 +1,17 @@
+Silence 'failed to linearize skb with tiny unaligned fragment' in mv643xx_eth.
+No data corruption occurs; the message only alarms users (NFS triggers it often).
+See https://www.spinics.net/lists/netdev/msg398014.html
+
+diff -ru a/drivers/net/ethernet/marvell/mv643xx_eth.c b/drivers/net/ethernet/marvell/mv643xx_eth.c
+--- linux-orig/drivers/net/ethernet/marvell/mv643xx_eth.c	2026-12-02 11:50:31.905642907 +0100
++++ linux/drivers/net/ethernet/marvell/mv643xx_eth.c	2026-12-02 11:50:31.918854267 +0100
+@@ -1002,8 +1002,7 @@
+ 	nq = netdev_get_tx_queue(dev, queue);
+ 
+ 	if (has_tiny_unaligned_frags(skb) && __skb_linearize(skb)) {
+-		netdev_printk(KERN_DEBUG, dev,
+-			      "failed to linearize skb with tiny unaligned fragment\n");
++		/* Alt-F: harmless and alarming to users, see netdev/msg398014 */
+ 		return NETDEV_TX_BUSY;
+ 	}
+ 

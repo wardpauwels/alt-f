@@ -221,7 +221,7 @@ if test "$webdav_en" = "yes"; then
 	#webdav user
 	opt="valid-user"
 	if test "$user" != "valid-user"; then
-		opt="user=$(httpd -d $user)"
+		opt="user=$(httpd -d "$user")"
 	fi
 	sed -i 's|.*var.davuser.*$|var.davuser = "'"$opt"'"|' $CONF_LIGHTY
 fi
@@ -249,8 +249,8 @@ sed -i 's|.*\(include.*fastcgi.conf.*\)|'$cmt'\1|' $CONF_LIGHTY2
 if test "$php_en" = "yes"; then
 	if test -z "$php_maxupload"; then php_maxupload="10M"; fi
 
-	sed -i 's|.*upload_max_filesize.*|upload_max_filesize = '$(httpd -d $php_maxupload)'|' $CONF_PHP
-	sed -i 's|.*post_max_size.*|post_max_size = '$(httpd -d $php_maxupload)'|' $CONF_PHP
+	sed -i 's|.*upload_max_filesize.*|upload_max_filesize = '$(httpd -d "$php_maxupload")'|' $CONF_PHP
+	sed -i 's|.*post_max_size.*|post_max_size = '$(httpd -d "$php_maxupload")'|' $CONF_PHP
 	for i in $(ls $PHP_EDIR); do
 		bi=$(basename $i .so)
 		cmt=";"

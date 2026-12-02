@@ -156,7 +156,6 @@ else
 
 	auto eth0
 	iface eth0 inet dhcp
-	  client udhcpc
 	  mtu $mtu
 	  address $oldip
 	  hostname $hostname

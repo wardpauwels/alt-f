@@ -52,7 +52,10 @@ case "$1" in
 		substr($2, 6), substr($4, 6))}')
 	eval $(ipcalc -n $hostip $netmask) # eval NETWORK
 
-	export HOST=$(hostname) HOSTFQDN=$(hostname -f) HOSTIP=$(hostname -i) DOMAIN="$(hostname -d)"\
+	# an empty name or IP makes openssl 3 reject the subjectAltName section
+	HOSTIP=$(hostname -i 2> /dev/null); HOSTIP=${HOSTIP:-$hostip}
+	HOSTFQDN=$(hostname -f 2> /dev/null); HOSTFQDN=${HOSTFQDN:-$(hostname)}
+	export HOST=$(hostname) HOSTFQDN HOSTIP DOMAIN="$(hostname -d 2> /dev/null)"\
 		BOX=$(cat /tmp/board) NETWORK="$NETWORK/$netmask" SSL_CERT_BITS
 	
 	# create the rootCA cert and key in one step

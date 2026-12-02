@@ -4,15 +4,16 @@
 #
 ############################################################
 
-EXPAT_VERSION = 2.2.5
-EXPAT_SOURCE = expat-$(EXPAT_VERSION).tar.bz2
-EXPAT_SITE = $(BR2_SOURCEFORGE_MIRROR)/project/expat/expat/$(EXPAT_VERSION)
+EXPAT_VERSION = 2.11.0
+EXPAT_SOURCE = expat-$(EXPAT_VERSION).tar.xz
+EXPAT_SITE = https://github.com/libexpat/libexpat/releases/download/R_$(subst .,_,$(EXPAT_VERSION))
 
 EXPAT_LIBTOOL_PATCH = NO
 EXPAT_INSTALL_STAGING = YES
 EXPAT_INSTALL_TARGET = YES
 
-EXPAT_CONF_OPT = --enable-shared
+EXPAT_CONF_OPT = --enable-shared --without-xmlwf --without-examples --without-tests --without-docbook
+EXPAT_HOST_CONF_OPT = --without-xmlwf --without-examples --without-tests --without-docbook
 EXPAT_DEPENDENCIES = uclibc host-pkgconfig
 
 $(eval $(call AUTOTARGETS,package,expat))

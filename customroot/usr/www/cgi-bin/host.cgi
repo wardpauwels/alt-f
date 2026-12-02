@@ -59,7 +59,7 @@ fi
 #ns1=""; ns2=""; ns3=""
 if test -e $RESOLV; then
 	eval $(awk 'BEGIN{i=1} /^nameserver/{
-		if ($2 == "127.0.0.1") continue
+		if ($2 == "127.0.0.1") next
 		printf("ns%d=%s\n", i, $2); i++}' $RESOLV)
 fi
 #if test "$ns1" = "127.0.0.1"; then ns1="$ns2"; ns2="$ns3"; fi

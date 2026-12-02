@@ -1,0 +1,500 @@
+diff -ruN a/arch/arm/boot/dts/marvell/kirkwood-dnr322l-a.dts b/arch/arm/boot/dts/marvell/kirkwood-dnr322l-a.dts
+--- linux-orig/arch/arm/boot/dts/marvell/kirkwood-dnr322l-a.dts	1970-01-01 01:00:00.000000000 +0100
++++ linux/arch/arm/boot/dts/marvell/kirkwood-dnr322l-a.dts	2026-12-02 11:49:12.408273174 +0100
+@@ -0,0 +1,97 @@
++// SPDX-License-Identifier: GPL-2.0
++/dts-v1/;
++
++/*
++ * D-Link DNR-322L rev A: same main board as the DNS-320 rev A,
++ * different NAND partition layout. The model string is matched by
++ * Alt-F's /etc/init.d/rcS: keep it.
++ */
++
++#include "kirkwood-dnskw.dtsi"
++
++/ {
++	model = "D-Link DNR-322L-rev-Ax NAS";
++	compatible = "dlink,dnr-322l-a", "dlink,dns-320-a", "dlink,dns-320", "dlink,dns-kirkwood", "marvell,kirkwood-88f6281", "marvell,kirkwood";
++
++	memory {
++		device_type = "memory";
++		reg = <0x00000000 0x8000000>;
++	};
++
++	chosen {
++		bootargs = "console=ttyS0,115200n8 root=/dev/ram0 init=/init earlyprintk";
++		stdout-path = &uart0;
++	};
++
++	gpio-leds {
++		compatible = "gpio-leds";
++		pinctrl-0 = <&pmx_led_power &pmx_led_red_usb_320
++			     &pmx_led_red_left_hdd &pmx_led_red_right_hdd
++			     &pmx_led_white_usb>;
++		pinctrl-names = "default";
++
++		led-blue-power {
++			label = "dns320:blue:power";
++			gpios = <&gpio0 26 GPIO_ACTIVE_LOW>;
++			default-state = "timer";
++		};
++		led-blue-usb {
++			label = "dns320:blue:usb";
++			gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
++		};
++		led-orange-l_hdd {
++			label = "dns320:orange:l_hdd";
++			gpios = <&gpio0 28 GPIO_ACTIVE_LOW>;
++		};
++		led-orange-r_hdd {
++			label = "dns320:orange:r_hdd";
++			gpios = <&gpio0 27 GPIO_ACTIVE_LOW>;
++		};
++		led-orange-usb {
++			label = "dns320:orange:usb";
++			gpios = <&gpio1 3 GPIO_ACTIVE_LOW>; /* GPIO 35 */
++		};
++	};
++
++	ocp@f1000000 {
++		serial@12000 {
++			status = "okay";
++		};
++
++		serial@12100 {
++			status = "okay";
++		};
++	};
++};
++
++&nand {
++	/* the dnskw.dtsi layout after "ramdisk" is wrong for this board */
++	/delete-node/ partition@b00000;
++	/delete-node/ partition@7100000;
++	/delete-node/ partition@7b00000;
++
++	partition@b00000 {
++		label = "image";
++		reg = <0x0b00000 0x4600000>;
++	};
++
++	partition@5100000 {
++		label = "nuuo package";
++		reg = <0x5100000 0x1E00000>;
++	};
++
++	partition@6f00000 {
++		label = "mini firmware";
++		reg = <0x6f00000 0xa00000>;
++	};
++
++	partition@7900000 {
++		label = "config";
++		reg = <0x7900000 0x500000>;
++	};
++
++	partition@7e00000 {
++		label = "my-dlink";
++		reg = <0x7e00000 0x200000>;
++	};
++};
+diff -ruN a/arch/arm/boot/dts/marvell/kirkwood-dns320-a.dts b/arch/arm/boot/dts/marvell/kirkwood-dns320-a.dts
+--- linux-orig/arch/arm/boot/dts/marvell/kirkwood-dns320-a.dts	1970-01-01 01:00:00.000000000 +0100
++++ linux/arch/arm/boot/dts/marvell/kirkwood-dns320-a.dts	2026-12-02 11:49:12.395181041 +0100
+@@ -0,0 +1,64 @@
++// SPDX-License-Identifier: GPL-2.0
++/dts-v1/;
++
++/*
++ * D-Link DNS-320 rev A, Alt-F variant of kirkwood-dns320.dts.
++ * The model string is matched by Alt-F's /etc/init.d/rcS: keep it.
++ */
++
++#include "kirkwood-dnskw.dtsi"
++
++/ {
++	model = "D-Link DNS-320-rev-Ax NAS";
++	compatible = "dlink,dns-320-a", "dlink,dns-320", "dlink,dns-kirkwood", "marvell,kirkwood-88f6281", "marvell,kirkwood";
++
++	memory {
++		device_type = "memory";
++		reg = <0x00000000 0x8000000>;
++	};
++
++	chosen {
++		bootargs = "console=ttyS0,115200n8 root=/dev/ram0 init=/init earlyprintk";
++		stdout-path = &uart0;
++	};
++
++	gpio-leds {
++		compatible = "gpio-leds";
++		pinctrl-0 = <&pmx_led_power &pmx_led_red_usb_320
++			     &pmx_led_red_left_hdd &pmx_led_red_right_hdd
++			     &pmx_led_white_usb>;
++		pinctrl-names = "default";
++
++		led-blue-power {
++			label = "dns320:blue:power";
++			gpios = <&gpio0 26 GPIO_ACTIVE_LOW>;
++			default-state = "timer";
++		};
++		led-blue-usb {
++			label = "dns320:blue:usb";
++			gpios = <&gpio1 11 GPIO_ACTIVE_LOW>;
++		};
++		led-orange-l_hdd {
++			label = "dns320:orange:l_hdd";
++			gpios = <&gpio0 28 GPIO_ACTIVE_LOW>;
++		};
++		led-orange-r_hdd {
++			label = "dns320:orange:r_hdd";
++			gpios = <&gpio0 27 GPIO_ACTIVE_LOW>;
++		};
++		led-orange-usb {
++			label = "dns320:orange:usb";
++			gpios = <&gpio1 3 GPIO_ACTIVE_LOW>; /* GPIO 35 */
++		};
++	};
++
++	ocp@f1000000 {
++		serial@12000 {
++			status = "okay";
++		};
++
++		serial@12100 {
++			status = "okay";
++		};
++	};
++};
+diff -ruN a/arch/arm/boot/dts/marvell/kirkwood-dns320-b.dts b/arch/arm/boot/dts/marvell/kirkwood-dns320-b.dts
+--- linux-orig/arch/arm/boot/dts/marvell/kirkwood-dns320-b.dts	1970-01-01 01:00:00.000000000 +0100
++++ linux/arch/arm/boot/dts/marvell/kirkwood-dns320-b.dts	2026-12-02 11:49:12.398512101 +0100
+@@ -0,0 +1,24 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++/dts-v1/;
++
++/*
++ * D-Link DNS-320 rev B: same hardware as the DNS-320L, 128 MB RAM.
++ * The model string is matched by Alt-F's /etc/init.d/rcS: keep it.
++ */
++
++#include "kirkwood-dns320l.dtsi"
++
++/ {
++	model = "D-Link DNS-320-rev-Bx NAS";
++	compatible = "dlink,dns-320-b", "dlink,dns-320l", "marvell,kirkwood-88f6702", "marvell,kirkwood";
++
++	memory {
++		device_type = "memory";
++		reg = <0x00000000 0x08000000>;
++	};
++
++	chosen {
++		bootargs = "console=ttyS0,115200 root=/dev/ram0 init=/init earlyprintk";
++		stdout-path = &uart0;
++	};
++};
+diff -ruN a/arch/arm/boot/dts/marvell/kirkwood-dns320l.dts b/arch/arm/boot/dts/marvell/kirkwood-dns320l.dts
+--- linux-orig/arch/arm/boot/dts/marvell/kirkwood-dns320l.dts	1970-01-01 01:00:00.000000000 +0100
++++ linux/arch/arm/boot/dts/marvell/kirkwood-dns320l.dts	2026-12-02 11:49:12.401510537 +0100
+@@ -0,0 +1,24 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++/dts-v1/;
++
++/*
++ * D-Link DNS-320L rev A.
++ * The model string is matched by Alt-F's /etc/init.d/rcS: keep it.
++ */
++
++#include "kirkwood-dns320l.dtsi"
++
++/ {
++	model = "D-Link DNS-320L-rev-Ax NAS";
++	compatible = "dlink,dns-320l-a", "dlink,dns-320l", "marvell,kirkwood-88f6702", "marvell,kirkwood";
++
++	memory {
++		device_type = "memory";
++		reg = <0x00000000 0x10000000>;
++	};
++
++	chosen {
++		bootargs = "console=ttyS0,115200 root=/dev/ram0 init=/init earlyprintk";
++		stdout-path = &uart0;
++	};
++};
+diff -ruN a/arch/arm/boot/dts/marvell/kirkwood-dns320l.dtsi b/arch/arm/boot/dts/marvell/kirkwood-dns320l.dtsi
+--- linux-orig/arch/arm/boot/dts/marvell/kirkwood-dns320l.dtsi	1970-01-01 01:00:00.000000000 +0100
++++ linux/arch/arm/boot/dts/marvell/kirkwood-dns320l.dtsi	2026-12-02 11:49:12.404951869 +0100
+@@ -0,0 +1,203 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++/*
++ * Device Tree file for D-Link DNS-320L rev A and DNS-320 rev B
++ *
++ * Copyright (C) 2014, Andreas Boehler <dev@aboehler.at>
++ * Adapted to Alt-F by Joao Cardoso, updated for linux 6.12.
++ *
++ * The LED labels are used by Alt-F's /etc/init.d/rcS: keep them.
++ */
++
++#include "kirkwood.dtsi"
++#include "kirkwood-6281.dtsi"
++
++/ {
++	model = "D-Link DNS-320-rev-Bx, DNS-320L-rev-Ax NASes";
++	compatible = "dlink,dns-320l", "marvell,kirkwood-88f6702", "marvell,kirkwood";
++
++	ocp@f1000000 {
++		serial@12000 {
++			status = "okay";
++		};
++
++		serial@12100 {
++			pinctrl-0 = <&pmx_uart1>;
++			pinctrl-names = "default";
++			status = "okay";
++		};
++
++		pinctrl: pin-controller@10000 {
++			pinctrl-names = "default";
++
++			pmx_sata0: pmx-sata0 {
++				marvell,pins = "mpp20";
++				marvell,function = "sata1";
++			};
++			pmx_sata1: pmx-sata1 {
++				marvell,pins = "mpp21";
++				marvell,function = "sata0";
++			};
++			pmx_led_red_right_hdd: pmx-led-red-right-hdd {
++				marvell,pins = "mpp22";
++				marvell,function = "gpio";
++			};
++			pmx_led_red_left_hdd: pmx-led-red-left-hdd {
++				marvell,pins = "mpp23";
++				marvell,function = "gpio";
++			};
++			pmx_power_sata: pmx-power-sata {
++				marvell,pins = "mpp24";
++				marvell,function = "gpio";
++			};
++			pmx_led_usb_blue: pmx-led-usb-blue {
++				marvell,pins = "mpp25";
++				marvell,function = "gpio";
++			};
++			pmx_led_usb_orange: pmx-led-usb-orange {
++				marvell,pins = "mpp26";
++				marvell,function = "gpio";
++			};
++			pmx_button_usb_copy: pmx-button-usb-copy {
++				marvell,pins = "mpp27";
++				marvell,function = "gpio";
++			};
++			pmx_button_reset: pmx-button-reset {
++				marvell,pins = "mpp28";
++				marvell,function = "gpio";
++			};
++			pmx_button_power: pmx-button-power {
++				marvell,pins = "mpp29";
++				marvell,function = "gpio";
++			};
++		};
++
++		sata@80000 {
++			status = "okay";
++			nr-ports = <2>;
++		};
++	};
++
++	gpio_keys {
++		compatible = "gpio-keys";
++		pinctrl-0 = <&pmx_button_reset &pmx_button_usb_copy &pmx_button_power>;
++		pinctrl-names = "default";
++
++		button-copy {
++			label = "USB unmount button";
++			linux,code = <KEY_COPY>;
++			gpios = <&gpio0 27 GPIO_ACTIVE_LOW>;
++		};
++		button-reset {
++			label = "Reset push button";
++			linux,code = <KEY_RESTART>;
++			gpios = <&gpio0 28 GPIO_ACTIVE_LOW>;
++		};
++		/*
++		 * The power button (gpio0 29) does not raise an interrupt on
++		 * press; it is already active (low) at boot. rcS polls it.
++		 */
++	};
++
++	gpio-leds {
++		compatible = "gpio-leds";
++		pinctrl-0 = <&pmx_led_usb_blue &pmx_led_usb_orange
++			     &pmx_led_red_left_hdd &pmx_led_red_right_hdd>;
++		pinctrl-names = "default";
++
++		led-blue-usb {
++			label = "dns320l:blue:usb";
++			gpios = <&gpio0 25 GPIO_ACTIVE_HIGH>;
++		};
++		led-red-sata1 {
++			label = "dns320l:red:sata1";
++			gpios = <&gpio0 22 GPIO_ACTIVE_HIGH>;
++		};
++		led-red-sata0 {
++			label = "dns320l:red:sata0";
++			gpios = <&gpio0 23 GPIO_ACTIVE_HIGH>;
++		};
++		led-orange-usb {
++			label = "dns320l:orange:usb";
++			gpios = <&gpio0 26 GPIO_ACTIVE_HIGH>;
++		};
++	};
++
++	regulators {
++		compatible = "simple-bus";
++		#address-cells = <1>;
++		#size-cells = <0>;
++		pinctrl-0 = <&pmx_power_sata>;
++		pinctrl-names = "default";
++
++		sata_power: regulator@1 {
++			compatible = "regulator-fixed";
++			reg = <1>;
++			regulator-name = "SATA Power";
++			regulator-min-microvolt = <5000000>;
++			regulator-max-microvolt = <5000000>;
++			enable-active-high;
++			regulator-always-on;
++			regulator-boot-on;
++			gpio = <&gpio1 24 GPIO_ACTIVE_HIGH>;
++		};
++	};
++};
++
++&nand {
++	pinctrl-0 = <&pmx_nand>;
++	pinctrl-names = "default";
++	status = "okay";
++	chip-delay = <40>;
++
++	partition@0 {
++		label = "u-boot";
++		reg = <0x0000000 0x100000>;
++		read-only;
++	};
++
++	partition@100000 {
++		label = "uImage";
++		reg = <0x0100000 0x500000>;
++	};
++
++	partition@600000 {
++		label = "ramdisk";
++		reg = <0x0600000 0x500000>;
++	};
++
++	partition@b00000 {
++		label = "image";
++		reg = <0x0b00000 0x6400000>;
++	};
++
++	partition@6f00000 {
++		label = "mini firmware";
++		reg = <0x6f00000 0xa00000>;
++	};
++
++	partition@7900000 {
++		label = "config";
++		reg = <0x7900000 0x500000>;
++	};
++
++	partition@7e00000 {
++		label = "my-dlink";
++		reg = <0x7e00000 0x200000>;
++	};
++};
++
++&mdio {
++	status = "okay";
++
++	ethphy0: ethernet-phy@0 {
++		reg = <0>;
++	};
++};
++
++&eth0 {
++	status = "okay";
++
++	ethernet0-port@0 {
++		phy-handle = <&ethphy0>;
++	};
++};
+diff -ruN a/arch/arm/boot/dts/marvell/kirkwood-dns325.dts b/arch/arm/boot/dts/marvell/kirkwood-dns325.dts
+--- linux-orig/arch/arm/boot/dts/marvell/kirkwood-dns325.dts	2026-12-02 11:49:12.379273089 +0100
++++ linux/arch/arm/boot/dts/marvell/kirkwood-dns325.dts	2026-12-02 11:49:12.392027213 +0100
+@@ -4,8 +4,8 @@
+ #include "kirkwood-dnskw.dtsi"
+ 
+ / {
+-	model = "D-Link DNS-325 NAS (Rev A1)";
+-	compatible = "dlink,dns-325-a1", "dlink,dns-325", "dlink,dns-kirkwood", "marvell,kirkwood-88f6281", "marvell,kirkwood";
++	model = "D-Link DNS-325-rev-Ax NAS";
++	compatible = "dlink,dns-325-a", "dlink,dns-325", "dlink,dns-kirkwood", "marvell,kirkwood-88f6281", "marvell,kirkwood";
+ 
+ 	memory {
+ 		device_type = "memory";
+@@ -13,7 +13,7 @@
+ 	};
+ 
+ 	chosen {
+-		bootargs = "console=ttyS0,115200n8 earlyprintk";
++		bootargs = "console=ttyS0,115200n8 root=/dev/ram0 init=/init earlyprintk";
+ 		stdout-path = &uart0;
+ 	};
+ 
+@@ -27,7 +27,7 @@
+ 		led-white-power {
+ 			label = "dns325:white:power";
+ 			gpios = <&gpio0 26 GPIO_ACTIVE_LOW>;
+-			default-state = "keep";
++			default-state = "timer";
+ 		};
+ 		led-white-usb {
+ 			label = "dns325:white:usb";
+diff -ruN a/arch/arm/boot/dts/marvell/kirkwood-dnskw.dtsi b/arch/arm/boot/dts/marvell/kirkwood-dnskw.dtsi
+--- linux-orig/arch/arm/boot/dts/marvell/kirkwood-dnskw.dtsi	2026-12-02 11:49:12.378078716 +0100
++++ linux/arch/arm/boot/dts/marvell/kirkwood-dnskw.dtsi	2026-12-02 11:49:12.386133674 +0100
+@@ -3,7 +3,7 @@
+ #include "kirkwood-6281.dtsi"
+ 
+ / {
+-	model = "D-Link DNS NASes (kirkwood-based)";
++	model = "D-Link DNS 320-rev-Ax, 325-rev-Ax NASes";
+ 	compatible = "dlink,dns-kirkwood", "marvell,kirkwood-88f6281", "marvell,kirkwood";
+ 
+ 	gpio_keys {
+@@ -19,7 +19,7 @@
+ 		};
+ 		button-eject {
+ 			label = "USB unmount button";
+-			linux,code = <KEY_EJECTCD>;
++			linux,code = <KEY_COPY>;
+ 			gpios = <&gpio1 15 GPIO_ACTIVE_LOW>;
+ 		};
+ 		button-reset {
+diff -ruN a/arch/arm/boot/dts/marvell/Makefile b/arch/arm/boot/dts/marvell/Makefile
+--- linux-orig/arch/arm/boot/dts/marvell/Makefile	2026-12-02 11:49:12.380426307 +0100
++++ linux/arch/arm/boot/dts/marvell/Makefile	2026-12-02 11:49:12.409924909 +0100
+@@ -91,7 +91,10 @@
+ 	kirkwood-db-88f6281.dtb \
+ 	kirkwood-db-88f6282.dtb \
+ 	kirkwood-dir665.dtb \
+-	kirkwood-dns320.dtb \
++	kirkwood-dns320-a.dtb \
++	kirkwood-dns320-b.dtb \
++	kirkwood-dns320l.dtb \
++	kirkwood-dnr322l-a.dtb \
+ 	kirkwood-dns325.dtb \
+ 	kirkwood-dockstar.dtb \
+ 	kirkwood-dreamplug.dtb \

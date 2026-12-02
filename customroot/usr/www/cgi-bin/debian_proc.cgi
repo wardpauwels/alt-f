@@ -32,7 +32,7 @@ if test -z "$part" -o "$part" = "none"; then
 	msg "You have to specify the filesystem where to install Debian"
 fi
 
-DEBDEV=$(httpd -d $part)
+DEBDEV=$(httpd -d "$part")
 DEBDIR=/mnt/$DEBDEV 
 
 if ! test -d "$DEBDIR"; then
@@ -82,7 +82,7 @@ if test "$submit" = "Install"; then
 			msg "Unknown Debian installer architecture for $board" ;;
 	esac
 
-	DEBMIRROR=$(httpd -d $mirror)
+	DEBMIRROR=$(httpd -d "$mirror")
 
 	if test -f $DEBDIR/boot/vmlinuz-*-$SoC -a -f $DEBDIR/boot/initrd.img-*-$SoC; then
 		msg "Debian is already installed in this filesystem."

@@ -4,12 +4,13 @@ DESC="Daemon to run jobs queued for later execution"
 NAME=atd
 #TYPE=sys
 
-ATDIR=/var/spool
+# must match at's --with-jobdir/--with-atspool (package/at/at.mk)
+ATDIR=/var/spool/cron
 
 . /etc/init.d/common
 
 inits() {
-	if ! test -d $ATDIR/atjobs -a $ATDIR/atspool; then
+	if ! test -d $ATDIR/atjobs -a -d $ATDIR/atspool; then
 		mkdir -p $ATDIR/atjobs $ATDIR/atspool
 		touch $ATDIR/atjobs/.SEQ
 		chown -R at:at $ATDIR/atjobs $ATDIR/atspool

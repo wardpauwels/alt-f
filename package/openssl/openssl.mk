@@ -4,10 +4,10 @@
 #
 ############################################################
 
-OPENSSL_VERSION:=1.1.1w
-OPENSSL_SITE:=https://www.openssl.org/source
+# 3.5 is an LTS release (supported until April 2030)
+OPENSSL_VERSION:=3.5.10
+OPENSSL_SITE:=https://github.com/openssl/openssl/releases/download/openssl-$(OPENSSL_VERSION)
 
-# FIXME: is MAKE1 still needed on 1.1.1?
 OPENSSL_MAKE = $(MAKE)
 
 # Some architectures are optimized in OpenSSL
@@ -83,10 +83,10 @@ $(OPENSSL_TARGET_CONFIGURE):
 			--openssldir=/etc/ssl \
 			$(OPENSSL_CONF_OPT) \
 			linux-$(OPENSSL_TARGET_ARCH) \
-			shared threads no-async \
-			enable-devcryptoeng no-afalgeng no-capieng no-hw-padlock no-egd \
+			shared threads no-async -latomic \
+			enable-devcryptoeng no-afalgeng no-capieng no-egd \
 			no-tests no-fuzz-libfuzzer no-fuzz-afl \
-			enable-deprecated no-autoerrinit no-sse2 no-gost no-srp \
+			no-autoerrinit no-sse2 no-gost no-srp \
 			no-sm2 no-sm3 no-sm4 \
 			no-idea no-md2 no-mdc2 no-rc5 no-camellia no-aria no-whirlpool \
 			no-seed no-err no-comp \
@@ -94,6 +94,7 @@ $(OPENSSL_TARGET_CONFIGURE):
 			no-tls1 no-tls1-method no-tls1_1 no-tls1_1-method \
 			no-ssl3 no-ssl3-method \
 	)
+	# -latomic: OpenSSL 3 uses 64-bit atomics, which ARMv5 only has through libatomic
 	# marvell_cesa and cryptodev-linux: enable-engine enable-dso enable-devcryptoeng
 	# no-engine no-dynamic-engine # no-ct no-ocsp
 	# look at no-dtls (TLS over UDP)
@@ -124,10 +125,10 @@ endif
 	for i in $(addprefix $(TARGET_DIR)/usr/lib/,libcrypto.so.* libssl.so.*); \
 	do chmod +w $$i; $(STRIPCMD) $(STRIP_STRIP_UNNEEDED) $$i; done
 ifneq ($(BR2_PACKAGE_OPENSSL_ENGINES),y)
-	rm -rf $(TARGET_DIR)/usr/lib/engines
+	rm -rf $(TARGET_DIR)/usr/lib/engines-3 $(TARGET_DIR)/usr/lib/ossl-modules
 else
-	-chmod +w $(TARGET_DIR)/usr/lib/engines/lib*.so
-	-$(STRIPCMD) $(STRIP_STRIP_UNNEEDED) $(TARGET_DIR)/usr/lib/engines/lib*.so
+	-chmod +w $(TARGET_DIR)/usr/lib/engines-3/*.so $(TARGET_DIR)/usr/lib/ossl-modules/*.so
+	-$(STRIPCMD) $(STRIP_STRIP_UNNEEDED) $(TARGET_DIR)/usr/lib/engines-3/*.so $(TARGET_DIR)/usr/lib/ossl-modules/*.so
 endif
 	# FIXME: this takes too long, execute only if it does not exists.
 	mkdir -p $(TARGET_DIR)/etc/ssl/certs
@@ -138,7 +139,7 @@ endif
 $(OPENSSL_TARGET_UNINSTALL):
 	$(call MESSAGE,"Uninstalling")
 	rm -rf $(addprefix $(TARGET_DIR)/,etc/ssl usr/bin/openssl usr/include/openssl)
-	rm -rf $(addprefix $(TARGET_DIR)/usr/lib/,ssl engines libcrypto* libssl* pkgconfig/libcrypto.pc)
+	rm -rf $(addprefix $(TARGET_DIR)/usr/lib/,ssl engines-3 ossl-modules libcrypto* libssl* pkgconfig/libcrypto.pc pkgconfig/libssl.pc pkgconfig/openssl.pc)
 	rm -rf $(addprefix $(STAGING_DIR)/,etc/ssl usr/bin/openssl usr/include/openssl)
-	rm -rf $(addprefix $(STAGING_DIR)/usr/lib/,ssl engines libcrypto* libssl* pkgconfig/libcrypto.pc)
+	rm -rf $(addprefix $(STAGING_DIR)/usr/lib/,ssl engines-3 ossl-modules libcrypto* libssl* pkgconfig/libcrypto.pc pkgconfig/libssl.pc pkgconfig/openssl.pc)
 	rm -f $(OPENSSL_TARGET_INSTALL_TARGET) $(OPENSSL_HOOK_POST_INSTALL)

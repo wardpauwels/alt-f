@@ -45,7 +45,7 @@ check_cookie
 #debug
 
 if test -n "$Submit"; then
-	srvs="$(httpd -d $Submit)"
+	srvs="$(httpd -d "$Submit")"
 	for i in $srvs; do
 		st=$(eval echo \$$i)
 		if test "$st" = "enable" -a ! -x /etc/init.d/S??$i; then

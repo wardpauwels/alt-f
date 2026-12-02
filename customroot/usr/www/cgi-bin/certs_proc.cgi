@@ -436,10 +436,10 @@ elif test -n "$getCert"; then
 	
 	err_msg="Error obtaining certificate from Let's Encrypt, for details see the acme.sh log."
 
-	server_root=$(httpd -d $server_root)
-	alpndir=$(httpd -d $alpndir)
-	http_port=$(httpd -d $http_port)
-	https_port=$(httpd -d $https_port)
+	server_root=$(httpd -d "$server_root")
+	alpndir=$(httpd -d "$alpndir")
+	http_port=$(httpd -d "$http_port")
+	https_port=$(httpd -d "$https_port")
 		
 	# double "$@" expansion in /usr/bin/acme.sh and acme.sh itself is not working... repeat
 	if canyouseeme 80 >& /dev/null; then

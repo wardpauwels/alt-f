@@ -28,8 +28,8 @@ if test -n "$update"; then
 	if test -z $version; then
 		msg "You have to supply the SABnzbd version to update to."
 	else
-		VER=$(httpd -d $version)
-		if test "$VER" = "$(httpd -d $curver)"; then
+		VER=$(httpd -d "$version")
+		if test "$VER" = "$(httpd -d "$curver")"; then
 			msg "You are already using version $VER"
 		fi
 
@@ -84,7 +84,7 @@ if test -n "$update"; then
 elif test -n "$submit"; then
 
 	if test -n "$conf_dir"; then
-		conf_dir=$(httpd -d $conf_dir)
+		conf_dir=$(httpd -d "$conf_dir")
 	fi
 
 	if test "$(basename $conf_dir)" = "Public"; then

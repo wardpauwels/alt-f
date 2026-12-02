@@ -4,11 +4,12 @@
 #
 #############################################################
 
-#WSDD2_VERSION = 1.8.3.2
-#WSDD2_SITE = https://github.com/Andy2244/wsdd2/archive
-WSDD2_VERSION = 1.8.7
-WSDD2_SOURCE = $(WSDD2_VERSION).tar.gz
-WSDD2_SITE = https://github.com/Netgear/wsdd2/archive/refs/tags
+# github.com/Netgear/wsdd2 is gone; this is the last upstream commit
+# (b676d8ac, 2023-12-21) as mirrored by OpenWrt, identical to the forks.
+WSDD2_VERSION = 2023-12-21-b676d8ac
+WSDD2_SOURCE = wsdd2-$(WSDD2_VERSION).tar.xz
+WSDD2_SITE = https://sources.openwrt.org
+WSDD2_SHA256 = ac817f63605508779ebebf612fcb7d594ff87d3050b788f240d1fea9fdbaa3a0
 
 WSDD2_DEPENDENCIES = uclibc
 
@@ -18,9 +19,9 @@ WSDD2_MAKE_ENV := CC="$(TARGET_CC) $(TARGET_CFLAGS)" STRIP="$(TARGET_STRIP)"
 $(eval $(call AUTOTARGETS,package,wsdd2))
 
 $(WSDD2_TARGET_SOURCE):
-	$(call DOWNLOAD,$(WSDD2_SITE),$(WSDD2_VERSION).tar.gz)
-	(cd $(DL_DIR); ln -sf $(WSDD2_VERSION).tar.gz wsdd2-$(WSDD2_VERSION).tar.gz )
-	mkdir -p $(BUILD_DIR)/wsdd2-$(WSDD2_VERSION)
+	$(call DOWNLOAD,$(WSDD2_SITE),$(WSDD2_SOURCE))
+	echo "$(WSDD2_SHA256)  $(DL_DIR)/$(WSDD2_SOURCE)" | sha256sum -c -
+	mkdir -p $(@D)
 	touch $@
 
 $(WSDD2_TARGET_CONFIGURE):

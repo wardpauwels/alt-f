@@ -226,7 +226,8 @@ $(LINUX26_DIR)/.unpacked: $(DL_DIR)/$(LINUX26_SOURCE)
 ifneq ($(DOWNLOAD_LINUX26_VERSION),$(LINUX26_VERSION))
 	# Rename the dir from the downloaded version to the AFTER patch version
 	mv -f $(PROJECT_BUILD_DIR)/linux-$(DOWNLOAD_LINUX26_VERSION) $(LINUX26_DIR)
-	echo $(LINUX26_VERSION_PROBED) > $(PROJECT_BUILD_DIR)/.linux-version
+	# the tree is not configured yet, "make kernelrelease" fails on linux >= 5; use the known version
+	echo $(LINUX26_VERSION) > $(PROJECT_BUILD_DIR)/.linux-version
 endif
 	touch $@
 
@@ -378,11 +379,14 @@ ifeq ($(BR2_TARGET_ROOTFS_INITRAMFS),y)
 else
 	echo "CONFIG_INITRAMFS_SOURCE=\"\"" >> $(LINUX26_DIR)/.config
 endif
-	$(SED) '/CONFIG_CC_OPTIMIZE_FOR_SIZE/d' $(LINUX26_DIR)/.config
+	# a choice in linux 6.x: set both members, else oldconfig asks
+	$(SED) '/CONFIG_CC_OPTIMIZE_FOR_\(SIZE\|PERFORMANCE\)/d' $(LINUX26_DIR)/.config
 ifeq ($(BR2_LINUX_OPTIM_SIZE),y)
 	echo "CONFIG_CC_OPTIMIZE_FOR_SIZE=y" >> $(LINUX26_DIR)/.config
+	echo "# CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE is not set" >> $(LINUX26_DIR)/.config
 else
-	echo "# CONFIG_CC_OPTIMIZE_FOR_SIZE is not set " >> $(LINUX26_DIR)/.config
+	echo "# CONFIG_CC_OPTIMIZE_FOR_SIZE is not set" >> $(LINUX26_DIR)/.config
+	echo "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE=y" >> $(LINUX26_DIR)/.config
 endif
 ifeq ($(BR2_PACKAGE_BUSYBOX_INITRAMFS),y)
 	# precedence for a small initramfs
@@ -393,7 +397,8 @@ ifeq ($(BR2_PACKAGE_BUSYBOX_INITRAMFS),y)
 	echo "CONFIG_INITRAMFS_ROOT_UID=0" >> $(LINUX26_DIR)/.config
 	echo "CONFIG_INITRAMFS_ROOT_GID=0" >> $(LINUX26_DIR)/.config
 endif
-	$(MAKE) $(LINUX26_MAKE_FLAGS) -C $(LINUX26_DIR) oldconfig
+	# never prompt: new options get their defaults (the config is kept complete)
+	$(MAKE) $(LINUX26_MAKE_FLAGS) -C $(LINUX26_DIR) olddefconfig < /dev/null
 	touch $@
 
 # -----------------------------------------------------------------------------
@@ -422,7 +427,7 @@ $(PROJECT_BUILD_DIR)/autotools-stamps/kernel-modules_target_installed: $(LINUX26
 	# Make Linux depend on modules only if enabled in the .config.
 	@if [ $(shell grep -c "CONFIG_MODULES=y" $(LINUX26_DIR)/.config) != 0 ] ; then	\
 		echo "*** Installing Linux kernel modules" ;				\
-		$(MAKE) $(LINUX26_MAKE_FLAGS) -C $(LINUX26_DIR) modules;		\
+		$(MAKE) $(LINUX26_MAKE_FLAGS) -C $(LINUX26_DIR) vmlinux modules || exit 1; \
 		$(MAKE) $(LINUX26_MAKE_FLAGS) -C $(LINUX26_DIR)				\
 			DEPMOD=$(STAGING_DIR)/bin/$(GNU_TARGET_NAME)-depmod26		\
 			INSTALL_MOD_PATH=$(TARGET_DIR) modules_install;			\

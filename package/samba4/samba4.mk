@@ -42,6 +42,7 @@ SAMBA4_CONF_ENV = \
 	CFLAGS="$(SAMBA4_CFLAGS)" \
 	LDFLAGS="$(SAMBA4_LDFLAGS)" \
 	XSLTPROC=false \
+	BISON=/usr/bin/bison YACC="/usr/bin/bison -y" \
 	WAF_NO_PREFORK=1
 
 # SAMBA4_PYTHON = PYTHON="$(HOST_DIR)/bin/python3"

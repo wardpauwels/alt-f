@@ -160,7 +160,7 @@ fi
 
 if test -n "$browse"; then
 	perce_browse=$browse
-	browse=$(httpd -d $browse)
+	browse=$(httpd -d "$browse")
 	dece_browse=$(http_encode "$browse")
 
 	if ! test -d "$browse"; then

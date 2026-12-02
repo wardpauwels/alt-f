@@ -32,11 +32,11 @@ if test -n "$Submit"; then
 	done
 
 elif test -n "$StartNow"; then
-	srv=$(httpd -d $StartNow)
+	srv=$(httpd -d "$StartNow")
 	PATH=/opt/bin:/opt/sbin:$PATH sh $srv start >& /dev/null
 
 elif test -n "$StopNow"; then
-	srv=$(httpd -d $StopNow)
+	srv=$(httpd -d "$StopNow")
 	PATH=/opt/bin:/opt/sbin:$PATH sh $srv stop >& /dev/null
 
 fi

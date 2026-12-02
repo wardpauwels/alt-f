@@ -34,9 +34,10 @@ OR ANY OF ITS SUB-DIRECTORIES, OR THE SYSTEM MIGHT HANG!" > $mp/Alt-F/README.txt
 	
 	mkdir -p /Alt-F/var/lib /Alt-F/etc/init.d
 	for i in nfs misc; do
-		cp -a /var/lib/$i /Alt-F/var/lib 2> /dev/null 
+		cp -a /var/lib/$i /Alt-F/var/lib 2> /dev/null
 	done
-	
+	keep_varlib
+
 	loadsave_settings -ta
 	mount -t aufs -o remount,prepend:$mp/Alt-F=rw /
 	return $?
@@ -95,9 +96,20 @@ check() {
 #
 # affected Alt-F directories on the base firmware:
 # /var/lib/nfs (rcnfs)
-# /var/spool/atjobs /var/spool/atspool (rcat)
+# /var/spool/cron/atjobs /var/spool/cron/atspool (rcat)
 # /var/spool/cron (rccron)
 # /var/spool/lpd /var/spool/samba
+
+# The Alt-F folder's var/lib hides the boot-time /var/lib (/tmp/lib) once it
+# becomes the top aufs branch: copy over what services already created there
+# (samba's state and private dir, ...), unless the folder already has it.
+keep_varlib() {
+	for i in /tmp/lib/*; do
+		if test -e "$i" -a ! -e "/Alt-F/var/lib/${i#/tmp/lib/}"; then
+			cp -a "$i" /Alt-F/var/lib/ 2> /dev/null
+		fi
+	done
+}
 
 # lock file for initscripts (rcS) synchronization
 aufslock=/tmp/.aufs-lock
@@ -151,10 +163,11 @@ case $1 in
 
 		mkdir -p /Alt-F/var/lib /Alt-F/etc/init.d
 
-		#cp -a /var/lib/misc /Alt-F/var/lib 
+		#cp -a /var/lib/misc /Alt-F/var/lib
 		if ! grep -q 'DELAY_NFS=y' /etc/misc.conf; then
 			cp -a /var/lib/nfs /Alt-F/var/lib 2> /dev/null
 		fi
+		keep_varlib
 
 		loadsave_settings -ta
 		mount -t aufs -o remount,prepend:${mp}=rw /
@@ -178,7 +191,7 @@ case $1 in
 		loadsave_settings -fa
 		#mkdir -p /tmp/lib /tmp/spool
 		mkdir -p /tmp/lib
-		for i in nfs; do
+		for i in nfs samba; do
 			cp -a /Alt-F/var/lib/$i /tmp/lib/ 2> /dev/null
 		done
 

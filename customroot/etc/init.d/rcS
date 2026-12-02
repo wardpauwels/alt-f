@@ -81,11 +81,35 @@ fi
 echo $board > /tmp/board
 chmod -w /tmp/board
 
+# get sqimage from tftp if bootargs contains tftpargs=myip:tftpip[:netmask]
+tftp_sqimage() {
+	tftpargs=$(sed -n 's/.*tftpargs=\([.:[:digit:]]*\).*/\1/p' /proc/cmdline)
+	if test -z "$tftpargs"; then return; fi
+	aboard="dns325"
+	if echo $board | grep -q DNS-327L; then aboard="dns327"; fi
+
+	eval $(echo $tftpargs | awk -F: '{printf "myip=%s tftpip=%s netmsk=%s", $1, $2, $3}')
+	logger -st rcS "tftp getting sqimage-$aboard from $tftpip, myip $myip"
+	ifconfig eth0 up $myip netmask ${netmsk:-255.255.255.0}
+	if ! tftp -g -r sqimage-$aboard -l /tmp/sqimage.xz $tftpip; then
+		logger -st rcS "tftp get failed"
+	else
+		logger -st rcS "loop aufs mount sqimage-$aboard"
+		chmod -w /tmp/sqimage.xz
+		mkdir -p $SQROOT
+		mount -o loop /tmp/sqimage.xz $SQROOT
+		mount -t aufs -o remount,append:${SQROOT}=rr /
+	fi
+	ifconfig eth0 down
+}
+
 if echo $board | grep -qE "qemu"; then
 	mkdir -p /tmp/sys/power_led
 	sed -i 's/ttyS0/ttyAMA0/g' /etc/inittab
 	kill -1 1
-	
+	# no NAND flash in qemu: the extra image can only come from tftp
+	tftp_sqimage
+
 elif echo $board | grep -qE "DNS-321|DNS-323"; then
 	kernel_mtd=/dev/mtd2
 
@@ -111,27 +135,8 @@ elif echo $board | grep -qE "DNR-322L|DNS-320|DNS-325|DNS-327L"; then
 		ifconfig eth0 hw ether $IFMAC
 	fi
 
-	# get sqimage from tftp if bootargs contains tftpargs=myip:tftpip[:netmask]
-	tftpargs=$(sed -n 's/.*tftpargs=\([.:[:digit:]]*\).*/\1/p' /proc/cmdline)
-	if test -n "$tftpargs"; then
-		aboard="dns325"
-		if echo $board | grep -q DNS-327L; then aboard="dns327"; fi
+	tftp_sqimage
 
-		eval $(echo $tftpargs | awk -F: '{printf "myip=%s tftpip=%s netmsk=%s", $1, $2, $3}')
-		logger -st rcS "tftp getting sqimage-$aboard from $tftpip, myip $myip"
-		ifconfig eth0 up $myip netmask ${netmsk:-255.255.255.0}
-		if ! tftp -g -r sqimage-$aboard -l /tmp/sqimage.xz $tftpip; then
-			logger -st rcS "tftp get failed"
-		else
-			logger -st rcS "loop aufs mount sqimage-$aboard"
-			chmod -w /tmp/sqimage.xz
-			mkdir -p $SQROOT
-			mount -o loop /tmp/sqimage.xz $SQROOT
-			mount -t aufs -o remount,append:${SQROOT}=rr /		
-		fi
-		ifconfig eth0 down
-	fi
-	
 	if ubiattach -d 1 -p /dev/mtd3 -O 2048; then # ubi/ubifs setup
 		mkdir -p $UBIROOT
 		if mount -t ubifs -o rw /dev/ubi1_0 $UBIROOT; then
@@ -307,6 +312,13 @@ hostname -F /etc/hostname
 /sbin/ifconfig lo 127.0.0.1 up
 /sbin/route add -net 127.0.0.0 netmask 255.0.0.0 lo
 
+# settings saved by older Alt-F have "client udhcpc" in the dhcp stanza, which
+# busybox >= 1.32 ifupdown passes to udhcpc as the removed "-c" option: udhcpc
+# then doesn't start and the lease is never renewed.
+if test -f /etc/network/interfaces; then
+	sed -i '/^[[:space:]]*client[[:space:]]/d' /etc/network/interfaces
+fi
+
 # get an ip using the following priority:
 # 1st, use kernel cmd line ip= (kexec or fonz reloaded)
 # 2nd, use defaults stored in flash
@@ -426,7 +438,6 @@ case $cip in
 
 			auto eth0
 			  iface eth0 inet dhcp
-			  client udhcpc
 			  hostname $(hostname)
 		EOF
 		

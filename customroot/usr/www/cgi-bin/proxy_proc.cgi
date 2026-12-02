@@ -28,7 +28,7 @@ remove() {
 
 if test "$useproxy" = "yes"; then
 	comment
-	if test -n "$http_port"; then prt=":$(httpd -d $http_port)"; fi
+	if test -n "$http_port"; then prt=":$(httpd -d "$http_port")"; fi
 	if test -z "$http_proxy"; then
 		uncomment
 		msg "If you have to use a proxy,\n you must specify the http proxy server."
@@ -36,7 +36,7 @@ if test "$useproxy" = "yes"; then
 		echo http_proxy=$(httpd -d ${http_proxy}$prt) >> $CONFF
 	fi
 
-	if test -n "$https_port"; then prt=":$(httpd -d $https_port)"; fi
+	if test -n "$https_port"; then prt=":$(httpd -d "$https_port")"; fi
 	if test -z "$https_proxy"; then
 		uncomment
 		msg "If you have to use a proxy,\n you must specify the http proxy server."
@@ -44,14 +44,14 @@ if test "$useproxy" = "yes"; then
 		echo https_proxy=$(httpd -d ${https_proxy}$prt) >> $CONFF
 	fi
 
-	if test -n "$ftp_port"; then prt=":$(httpd -d $ftp_port)"; fi	
+	if test -n "$ftp_port"; then prt=":$(httpd -d "$ftp_port")"; fi	
 	if test -n "$ftp_proxy"; then
 		echo ftp_proxy=$(httpd -d ${ftp_proxy}$prt) >> $CONFF
 	fi
 
 	if test -z "$anonproxy"; then
 		if test -n "$proxy_user"; then
-			echo proxy_user=$(httpd -d $proxy_user) >> $CONFF
+			echo proxy_user=$(httpd -d "$proxy_user") >> $CONFF
 		else
 			uncomment
 			msg "The Username can't be empty."

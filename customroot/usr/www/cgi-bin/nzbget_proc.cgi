@@ -12,7 +12,7 @@ SMBCF=/etc/samba/smb.conf
 if test -n "$submit"; then
 
 	if test -n "$conf_dir"; then
-		conf_dir=$(httpd -d $conf_dir)
+		conf_dir=$(httpd -d "$conf_dir")
 	fi
 
 	if test "$(basename $conf_dir)" = "Public"; then

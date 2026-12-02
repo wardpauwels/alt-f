@@ -277,8 +277,8 @@ elif test -n "$Copy" -o -n "$Move" -o -n "$CopyContent"; then
 	js_gotopage "$HTTP_REFERER"
 
 elif test -n "$Permissions"; then
-	nuser="$(httpd -d $nuser)"
-	ngroup="$(httpd -d $ngroup)"
+	nuser="$(httpd -d "$nuser")"
+	ngroup="$(httpd -d "$ngroup")"
 		
 	if test -z "$recurse"; then
 		optr="-maxdepth 0"

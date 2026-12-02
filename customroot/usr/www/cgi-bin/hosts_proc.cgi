@@ -35,7 +35,7 @@ if test -n "$Submit"; then
 			msg "You must specify a name and IP."
 		fi
 
-		ip=$(httpd -d $ip)
+		ip=$(httpd -d "$ip")
 
 		if ! $(checkname $nm); then
 			rm $TF

@@ -5,7 +5,7 @@
 ############################################################
 
 #STUNNEL_VERSION:=5.64
-STUNNEL_VERSION:=5.72
+STUNNEL_VERSION:=5.82
 STUNNEL_SITE:=https://www.stunnel.org/downloads
 STUNNEL_SOURCE:=stunnel-$(STUNNEL_VERSION).tar.gz
 
@@ -34,6 +34,7 @@ $(STUNNEL_DIR)/.unpacked: $(DL_DIR)/$(STUNNEL_SOURCE)
 $(STUNNEL_DIR)/.configured: $(STUNNEL_DIR)/.unpacked
 	(cd $(STUNNEL_DIR); rm -rf config.cache; \
 		ax_cv_check_cflags___fstack_protector=no \
+		ax_cv_check_cflags___fstack_protector_strong=no \
 		$(TARGET_CONFIGURE_OPTS) \
 		$(TARGET_CONFIGURE_ARGS) \
 		$(TARGET_CONFIGURE_ENV) \

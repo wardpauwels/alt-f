@@ -152,25 +152,20 @@ base_pkgs2="ntp-common wget openssl libiconv msmtp"
 # SQFSBLK: squashfs compression block sizes: 131072 262144 524288 1048576
 SQFSBLK=131072
 
-case $board in
-	dns323|qemu)
-		SQFSBLK=262144
-		fw_pkgs="$base_pkgs $base_pkgs2 samba-small"
-		all_pkgs=$fw_pkgs
-		;;
-	dns325|dns327)
-		if test $# = 0; then
-			TYPE="sqsplit"
-			COMP=xz
-		fi
-		fw_pkgs="$base_pkgs nfs-utils portmap mtd-utils"
-		sq_pkgs="$base_pkgs2 at stunnel vsftpd rsync openssh-sftp smartmontools cifs-utils ntfs-3g inadyn-mt dnsmasq msmtp libcurl quota-tools samba4 gptfdisk btrfs-progs ntfsprogs exfatprogs e2fsprogs-extra cryptsetup lvm2 minidlna transmission"
-		all_pkgs="$fw_pkgs $sq_pkgs"
-		;;
-	*) echo "mkinitramfs: Unsupported \"$board\" board"; exit 1;;
-esac
+if test "$board" != "dns325"; then
+	echo "mkinitramfs: Unsupported \"$board\" board, only dns325 (DNS-320/320L/325/DNR-322L) is supported"
+	exit 1
+fi
 
-if test "$board" = "dns327"; then arch="armv7"; else arch="armv5"; fi
+if test $# = 0; then
+	TYPE="sqsplit"
+	COMP=xz
+fi
+fw_pkgs="$base_pkgs nfs-utils portmap mtd-utils"
+sq_pkgs="$base_pkgs2 at stunnel vsftpd rsync openssh-sftp smartmontools cifs-utils ntfs-3g inadyn-mt dnsmasq msmtp libcurl quota-tools samba4 gptfdisk btrfs-progs ntfs-3g-ntfsprogs exfatprogs e2fsprogs-extra cryptsetup lvm2 minidlna transmission"
+all_pkgs="$fw_pkgs $sq_pkgs"
+
+arch="armv5"
 
 CWD=$PWD
 
@@ -254,11 +249,6 @@ elif test "$TYPE" = "sqall"; then # squashfs initrd, everything squashed
 
 # DNS-320/325/327
 elif test "$TYPE" = "sqsplit"; then # as 'sqall' above but also create extra_image with extra pkgs
-
-	if test "$board" != "dns325" -a "$board" != "dns327"; then
-		echo "mkinitramfs: ERROR, \"sqsplit\" is only for a dns-320/325/327"
-		exit 1
-	fi
 
 	cd ${BLDDIR}/project_build_arm/$board/
 

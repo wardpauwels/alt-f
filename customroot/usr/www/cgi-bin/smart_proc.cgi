@@ -53,7 +53,7 @@ if test -n "$mailerror"; then
 	if test -z "$sendto"; then
 		msg "Please setup Mail Settings first"
 	fi
-	opt="${opt}$(httpd -d $sendto)"
+	opt="${opt}$(httpd -d "$sendto")"
 fi
 
 if test -n "$mailtest"; then

@@ -1,0 +1,10 @@
+--- busybox-orig/networking/ping.c	2024-04-16 07:23:50.000000000 +0000
++++ busybox/networking/ping.c	2026-12-02 11:10:52.949375414 +0000
+@@ -894,6 +894,7 @@
+ 			) {
+ 				/*hoplimit = *(int*)CMSG_DATA(mp); - unaligned access */
+ 				move_from_unaligned_int(hoplimit, CMSG_DATA(mp));
++				break;
+ 			}
+ 		}
+ 		c = unpack6(G.rcv_packet, c, &from, hoplimit);

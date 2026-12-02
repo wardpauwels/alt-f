@@ -12,43 +12,18 @@ config BR2_PACKAGE_BUSYBOX
 choice
 	prompt "BusyBox Version"
 	depends on BR2_PACKAGE_BUSYBOX
-	default BR2_BUSYBOX_VERSION_1_19_X
+	default BR2_BUSYBOX_VERSION_1_38_X
 	help
 	  Select the version of BusyBox you wish to use.
 
-	config BR2_BUSYBOX_VERSION_1_12_X
-		bool "BusyBox 1.12.x"
-		depends on BR2_DEPRECATED
-
-	config BR2_BUSYBOX_VERSION_1_13_X
-		bool "BusyBox 1.13.x"
-		depends on BR2_DEPRECATED || BR2_RECENT
-
-	config BR2_BUSYBOX_VERSION_1_14_X
-		bool "BusyBox 1.14.x"
-
-	config BR2_BUSYBOX_VERSION_1_15_X
-		bool "BusyBox 1.15.x"
-
-	config BR2_BUSYBOX_VERSION_1_19_X
-		bool "BusyBox 1.19.x"
-
-	config BR2_BUSYBOX_VERSION_1_20_X
-		bool "BusyBox 1.20.x"
-
-	config BR2_PACKAGE_BUSYBOX_SNAPSHOT
-		bool "daily snapshot"
+	config BR2_BUSYBOX_VERSION_1_38_X
+		bool "BusyBox 1.38.x"
 
 endchoice
 
 config BR2_BUSYBOX_VERSION
 	string
-	default "1.12.4"	if BR2_BUSYBOX_VERSION_1_12_X
-	default "1.13.4"	if BR2_BUSYBOX_VERSION_1_13_X
-	default "1.14.3"	if BR2_BUSYBOX_VERSION_1_14_X
-	default "1.15.3"	if BR2_BUSYBOX_VERSION_1_15_X
-	default "1.19.4"	if BR2_BUSYBOX_VERSION_1_19_X
-	default "1.20.2"	if BR2_BUSYBOX_VERSION_1_20_X
+	default "1.38.0"	if BR2_BUSYBOX_VERSION_1_38_X
 
 config BR2_PACKAGE_BUSYBOX_FULLINSTALL
 	bool "Run BusyBox's own full installation"

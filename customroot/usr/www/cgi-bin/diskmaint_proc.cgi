@@ -9,7 +9,7 @@ tune() {
 		eval $(echo $ln | awk '/^(\/dev\/sd[a-z]|\/dev\/md[0-9]|\/dev\/dm-[0-9])/{printf "part=%s;type=%s", $1, $3}')
 		if test "$type" = "ext2" -o "$type" = "ext3" -o "$type" = "ext4"; then
 
-			cnt=$(tune2fs -l $part 2> /dev/null | awk '/^Mount count:/ {FS=":"; cnt=$2; print cnt+1}')
+			cnt=$(tune2fs -l $part 2> /dev/null | awk '/^Mount count:/ { print $3 + 1 }')
 			if test $cnt -ge $mounts; then tuneopts="-C $mounts -T now"; fi
 
 			tune2fs -c $mounts $tuneopts -i $days $part >& /dev/null
@@ -348,7 +348,7 @@ elif test -n "$setLabel"; then
 	eval part=\$part_$setLabel
 	eval lab=\$lab_$setLabel
 	if test -n "$lab"; then
-		lab=$(httpd -d $lab)
+		lab=$(httpd -d "$lab")
 	fi
 
 	lumount $part
@@ -360,7 +360,7 @@ elif test -n "$setMountOpts"; then
 	eval mopts=\$mopts_$setMountOpts
 
 	if test -n "$mopts"; then
-		mopts=$(httpd -d $mopts)
+		mopts=$(httpd -d "$mopts")
 	fi
 
 	# FIXME: if fs is mounted, use 'remount' mount option instead, as fs might be busy

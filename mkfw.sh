@@ -59,16 +59,14 @@ fi
 . .config 2> /dev/null
 board=$BR2_PROJECT
 
-if test $# = 0 -a \( "$board" = "dns325" -o "$board" = "dns327" \); then
-	#TYPE="sqsplit"
-	#COMP=xz
-	TYPE="ubisplit"
-	COMP="lzo"
+if test "$board" != "dns325"; then
+	echo "mkfw: Unsupported \"$board\" board, only dns325 (DNS-320/320L/325/DNR-322L) is supported"
+	exit 1
 fi
 
-if test \( $TYPE = "sqsplit" -o $TYPE = "ubisplit" \) -a "$board" != "dns325" -a "$board" != "dns327"; then
-	echo "mkfw: ERROR, \"$TYPE\" is only for a dns-320/325/327"
-	exit 1
+if test $# = 0; then
+	TYPE="ubisplit"
+	COMP="lzo"
 fi
 
 rootfs=rootfs.arm.$TYPE.$COMP
@@ -123,11 +121,9 @@ if test -n "$xtra_image"; then
 	fi
 fi
 
-case $board in
-	dns323) ;;
-	dns325|dns327) xtra_opts="-a ${DESTD}/$xtra_image" ;;
-	*) echo "mkfw: Unsupported \"$board\" board"; exit 1;;
-esac
+if test -n "$xtra_image"; then
+	xtra_opts="-a ${DESTD}/$xtra_image"
+fi
 
 # the several vendors firmware signatures:
 # Model	product_id	custom_id	model_id	sub_id	NewVersion type
@@ -146,36 +142,37 @@ esac
 # Alt-F-0.1B	1		2			3			4		5		0
 # Alt-F-0.1RC	7		1			1			1		4		0
 
-# FIXME: use associative arrays
+# Only the Kirkwood "dns325" board family is supported:
+# DNS-325, DNS-320 rev A/B, DNS-320L and DNR-322L.
 # the brand models
-name=(DNS-323-rev-AxBxCx CH3SNAS DUO-35LR DNS-321-rev-Ax DNS-343 DNS-325-rev-Ax DNS-320-rev-Ax DNS-320-rev-Bx DNS-320L-rev-Ax DNS-327L-rev-Ax DNR-322L-rev-Ax)
-working=(y y y y n y y y y y y)
+name=(DNS-325-rev-Ax DNS-320-rev-Ax DNS-320-rev-Bx DNS-320L-rev-Ax DNR-322L-rev-Ax)
+working=(y y y y y)
 
 # the buildroot boards .config used
-# better call it arch: orion (dns321/323), kirkwood(dns320/320L/325), armada-370(dns-327L)
-hwboard=(dns323 dns323 dns323 dns323 dns343 dns325 dns325 dns325 dns325 dns327 dns325)
+hwboard=(dns325 dns325 dns325 dns325 dns325)
 
 # the firmware file signatures
-prod=( 7 7 7 10 9 0 0  0  0 0 1)
-cust=( 1 2 3  1 1 8 8  8  8 8 8)
-model=(1 1 1  1 1 5 7 12 11 13 2)
-sub=(  1 1 1  2 2 2 2  1  1 1 1)
-nver=( 4 4 4  1 1 0 0  1  1 1 1)
-type=( 0 0 0  1 2 3 4  5  6 7 8)
+prod=( 0 0  0  0 1)
+cust=( 8 8  8  8 8)
+model=(5 7 12 11 2)
+sub=(  2 2  1  1 1)
+nver=( 0 0  1  1 1)
+type=( 3 4  5  6 8)
 
 # the amount of NAND flash bytes that u-boot copies to ram at bootm for each board
 # read the NOTE-2 bellow)
-kernel_max=(1572864 1572864 1572864 1572864 1572864 3145728 3145728 3145728 3145728 3145728 3145728)
-initramfs_max=(6488064 6488064 6488064 10485760 14417920 3145728 3145728 3145728 3145728 4194304 3145728)
-xtra_image_max=(0 0 0 0 0 106954752 106954752 104857600 104857600 81788928 73400320)
+kernel_max=(3145728 3145728 3145728 3145728 3145728)
+initramfs_max=(3145728 3145728 3145728 3145728 3145728)
+xtra_image_max=(106954752 106954752 104857600 104857600 73400320)
 
-# some kernels need a prologue to change the device_id set by the bootloader
-# read NOTE-1 bellow
-prez=(0606 0606 0606 0606 0606  "" "" "" "" "" "")
+# kernels for these boards get the device tree appended (no devio prologue)
+prez=("" "" "" "" "")
 
-DTSDIR=${KERNEL}/arch/arm/boot/dts
-# other kernels needs an epilogue with a hardware device tree description
-postz=("" "" "" "" "" kirkwood-dns325.dtb kirkwood-dns320-a.dtb kirkwood-dns320-b.dtb kirkwood-dns320l.dtb armada-370-dlink-dns327l.dtb kirkwood-dnr322l-a.dtb)
+# linux >= 6.5 keeps the Marvell device trees in a vendor subdirectory
+DTSSUB=marvell
+DTSDIR=${KERNEL}/arch/arm/boot/dts/$DTSSUB
+# epilogue with the hardware device tree description
+postz=(kirkwood-dns325.dtb kirkwood-dns320-a.dtb kirkwood-dns320-b.dtb kirkwood-dns320l.dtb kirkwood-dnr322l-a.dtb)
 
 # NOTE-1: DNS-323/DNS-321:
 # Sets the cpu r1 to the machine ID, overriding the value that u-boot sets there.
@@ -265,7 +262,7 @@ for i in ${!name[*]}; do
 			exit 1
 		fi
 
-		make -C ${KERNEL} ARCH=arm CROSS_COMPILE=arm-linux- ${postz[i]}
+		make -C ${KERNEL} ARCH=arm CROSS_COMPILE=arm-linux- $DTSSUB/${postz[i]}
 		check $? dts
 		cp $DTSDIR/${postz[i]} ${DESTD}/
 		rm -f ${DESTD}/tImage
@@ -345,8 +342,7 @@ done
 (
 	cd ${DESTD};
 	cp urootfs $TFTPD/urootfs-$board
-	if test \( $TYPE = "sqsplit" -o $TYPE = "ubisplit" \) -a \
-		\( "$board" = dns325 -o "$board" = dns327 \); then
+	if test $TYPE = "sqsplit" -o $TYPE = "ubisplit"; then
 		cp rootfs.arm.sqimage.xz $TFTPD/sqimage-$board
 	fi
 )

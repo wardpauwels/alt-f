@@ -49,7 +49,7 @@ elif test -n "$disableSSL"; then
 	rcmysqld restart >& /dev/null
 	
 elif test -n "$removeUser"; then
-	removeUser=$(httpd -d $removeUser)
+	removeUser=$(httpd -d "$removeUser")
 	user=$(echo "$removeUser" | cut -d@ -f1)
 	host=$(echo "$removeUser" | cut -d@ -f2)
 	
@@ -60,7 +60,7 @@ elif test -n "$removeUser"; then
 	fi
 
 elif test -n "$disable"; then
-	disable=$(httpd -d $disable)
+	disable=$(httpd -d "$disable")
 	dbname=$(echo "$disable" | cut -d@ -f1)
 	user=$(echo "$disable" | cut -d@ -f2)
 	host=$(echo "$disable" | cut -d@ -f3)
@@ -70,7 +70,7 @@ elif test -n "$disable"; then
 	fi
 
 elif test -n "$dropDB"; then
-	dropDB=$(httpd -d $dropDB)
+	dropDB=$(httpd -d "$dropDB")
 	if test -n "$dropDB" -a "$dropDB" != "mysql"; then
 		mysql -Be "drop database \`$dropDB\`"
 	fi

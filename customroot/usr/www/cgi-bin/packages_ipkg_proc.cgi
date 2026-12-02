@@ -120,7 +120,7 @@ if test "$install" = "Install"; then
 		msg "You must select a filesystem where to install."
 	fi
 
-	part=$(httpd -d $part)
+	part=$(httpd -d "$part")
 	mp=$(awk '/\/dev\/'$part'[[:space:]]/{print $2}' /proc/mounts)
 
 	change_feeds

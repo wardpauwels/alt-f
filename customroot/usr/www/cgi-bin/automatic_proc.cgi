@@ -18,10 +18,10 @@ if test -n "$Submit"; then
 
 		if test -z "$feed"; then continue; fi
 		if test -n "$cookie"; then
-			cookie=$(httpd -d $cookie)
+			cookie=$(httpd -d "$cookie")
 		fi
 
-		echo -e "feed = { url => \"$(httpd -d $feed)\"\n\tcookies => \"$cookie\" }" >> $CONF_AUTO
+		echo -e "feed = { url => \"$(httpd -d "$feed")\"\n\tcookies => \"$cookie\" }" >> $CONF_AUTO
 	done
 
 	for i in $(seq 0 $pattern_cnt); do
@@ -30,10 +30,10 @@ if test -n "$Submit"; then
 
 		if test -z "$pattern"; then continue; fi
 		if test -n "$folder"; then
-			folder=$(httpd -d $folder)
+			folder=$(httpd -d "$folder")
 		fi
 
-		echo -e "filter = { pattern => \"$(httpd -d $pattern)\"\n\tfolder => \"$folder\" }" >> $CONF_AUTO
+		echo -e "filter = { pattern => \"$(httpd -d "$pattern")\"\n\tfolder => \"$folder\" }" >> $CONF_AUTO
 	done
 
 	echo "interval = $interval" >> $CONF_AUTO

@@ -1,6 +1,6 @@
 Package: openssh
 Description: A free version of the SSH protocol suite of network connectivity tools.
-Version: 8.3p1
+Version: 10.6p2
 Depends: openssh-sftp, ipkg, openssl
 Architecture: arm
 Priority: optional

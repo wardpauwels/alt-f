@@ -44,7 +44,7 @@ read_args
 #debug
 
 if test -n "$ffpsite"; then
-	ffpsite=$(httpd -d $ffpsite)
+	ffpsite=$(httpd -d "$ffpsite")
 	FPROTO=$(echo $ffpsite | sed -n 's|\(.*\)://.*|\1|p')
 	RSITE=$(echo $ffpsite | sed -n 's|.*://\([^/]*\).*|\1|p')
 	FSITE="$FPROTO://$RSITE"
@@ -87,7 +87,7 @@ if test "$install" = "Install"; then
 		msg "Server $FSITE not found"
 	fi
 
-	part=$(httpd -d $part)
+	part=$(httpd -d "$part")
 	mp=$(awk '/\/dev\/'$part'[[:space:]]/{print $2}' /proc/mounts)
 	ffpdir=$mp/ffp
 

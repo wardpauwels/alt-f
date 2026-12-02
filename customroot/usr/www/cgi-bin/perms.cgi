@@ -23,7 +23,7 @@ else
 	}
 fi
 
-browse="$(httpd -d $browse)"
+browse="$(httpd -d "$browse")"
 esc_browse=$(httpd -e "$browse")
 
 # get the fs type

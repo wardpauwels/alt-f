@@ -33,6 +33,12 @@ if test -z "$ACTION"; then
 		return 0
 	fi
 	echo "$SEQNUM: Coldplug, using ACTION=$ACTION DEVTYPE=$DEVTYPE for MDEV=$MDEV"
+
+# busybox >= 1.2x 'mdev -s' (coldplug) sets ACTION=add and SUBSYSTEM=block, but no
+# DEVTYPE: take it from the kernel's uevent, as for a hotplug event
+elif test -z "$DEVTYPE" -a -f /sys/class/block/$MDEV/uevent; then
+	eval $(grep '^DEVTYPE=' /sys/class/block/$MDEV/uevent)
+	echo "$SEQNUM: Coldplug, using ACTION=$ACTION DEVTYPE=$DEVTYPE for MDEV=$MDEV"
 fi
 
 # -an MD can be partitioned, thus the kernel sends the /dev/md? event as being

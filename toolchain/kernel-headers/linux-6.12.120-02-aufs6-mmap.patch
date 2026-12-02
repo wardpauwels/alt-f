@@ -1,0 +1,173 @@
+SPDX-License-Identifier: GPL-2.0
+aufs6.12 mmap patch
+
+Alt-F: re-based on linux 6.12.120 (file_user_path/inode take a const struct file).
+
+diff -ruN a/fs/au_mf.c b/fs/au_mf.c
+--- linux-orig/fs/au_mf.c	1970-01-01 01:00:00.000000000 +0100
++++ linux/fs/au_mf.c	2026-12-02 11:52:21.482085458 +0100
+@@ -0,0 +1,59 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * Copyright (C) 2025 Junjiro R. Okajima
++ */
++
++#include <linux/fs.h>
++#include <linux/module.h>
++
++#if IS_MODULE(CONFIG_AUFS_FS)
++/*
++ * This au_mf.c (aufs mmapped files) is for external AUFS module only,
++ * and au_mf.o is statically linked to kernel.
++ * See also $srctree/fs/Makefile.
++ * This linking may seem tricky. It is due to support the case when AUFS is
++ * configured as an external module, eg. VFS calls a function defined in the
++ * dynamic module.
++ */
++#else
++BUILD_BUG_ON_MSG(1, "CONFIG_AUFS_FS is disabled.");
++#endif
++
++const struct path *au_file_user_path(struct file *f)
++{
++	const struct path *path, *(*func)(struct file *f);
++	const struct path *au_do_file_user_path(struct file *f);
++
++	path = NULL;
++	func = symbol_get(au_do_file_user_path);
++	if (unlikely(!func))
++		/* "aufs" module is not loaded */
++		goto out;
++
++	path = func(f);
++	symbol_put(au_do_file_user_path);
++
++out:
++	return path;
++}
++EXPORT_SYMBOL_GPL(au_file_user_path);
++
++const struct inode *au_file_user_inode(struct file *f)
++{
++	const struct inode *inode,
++		*(*func)(struct file *f),
++		*au_do_file_user_inode(struct file *f);
++
++	inode = NULL;
++	func = symbol_get(au_do_file_user_inode);
++	if (unlikely(!func))
++		/* "aufs" module is not loaded */
++		goto out;
++
++	inode = func(f);
++	symbol_put(au_do_file_user_inode);
++
++out:
++	return inode;
++}
++EXPORT_SYMBOL_GPL(au_file_user_inode);
+diff -ruN a/fs/Makefile b/fs/Makefile
+--- linux-orig/fs/Makefile	2026-12-02 11:52:15.829524455 +0100
++++ linux/fs/Makefile	2026-12-02 11:52:21.482002257 +0100
+@@ -17,6 +17,12 @@
+ 		fs_types.o fs_context.o fs_parser.o fsopen.o init.o \
+ 		kernel_read_file.o mnt_idmapping.o remap_range.o pidfs.o
+ 
++# don't move au_mf.o to the bottom of this file, otherwise it will
++# conflict with aufs-kbuild.patch.
++ifeq ($(CONFIG_AUFS_FS),m)
++obj-y += au_mf.o
++endif
++
+ obj-$(CONFIG_BUFFER_HEAD)	+= buffer.o mpage.o
+ obj-$(CONFIG_PROC_FS)		+= proc_namespace.o
+ obj-$(CONFIG_LEGACY_DIRECT_IO)	+= direct-io.o
+diff -ruN a/fs/proc/base.c b/fs/proc/base.c
+--- linux-orig/fs/proc/base.c	2026-11-30 12:47:02.000000000 +0100
++++ linux/fs/proc/base.c	2026-12-02 11:52:21.482372803 +0100
+@@ -1767,8 +1767,8 @@
+ 
+ 	exe_file = get_task_exe_file(task);
+ 	if (exe_file) {
+-		*exe_path = exe_file->f_path;
+-		path_get(&exe_file->f_path);
++		*exe_path = *file_user_path(exe_file);
++		path_get(exe_path);
+ 		fput(exe_file);
+ 		return 0;
+ 	} else
+diff -ruN a/fs/proc/nommu.c b/fs/proc/nommu.c
+--- linux-orig/fs/proc/nommu.c	2026-11-30 12:47:02.000000000 +0100
++++ linux/fs/proc/nommu.c	2026-12-02 11:52:21.482572276 +0100
+@@ -39,7 +39,7 @@
+ 	file = region->vm_file;
+ 
+ 	if (file) {
+-		struct inode *inode = file_inode(region->vm_file);
++		struct inode *inode = file_user_inode(region->vm_file);
+ 		dev = inode->i_sb->s_dev;
+ 		ino = inode->i_ino;
+ 	}
+diff -ruN a/fs/proc/task_nommu.c b/fs/proc/task_nommu.c
+--- linux-orig/fs/proc/task_nommu.c	2026-11-30 12:47:02.000000000 +0100
++++ linux/fs/proc/task_nommu.c	2026-12-02 11:52:21.482621767 +0100
+@@ -137,7 +137,7 @@
+ 	file = vma->vm_file;
+ 
+ 	if (file) {
+-		struct inode *inode = file_inode(vma->vm_file);
++		struct inode *inode = file_user_inode(vma->vm_file);
+ 		dev = inode->i_sb->s_dev;
+ 		ino = inode->i_ino;
+ 		pgoff = (loff_t)vma->vm_pgoff << PAGE_SHIFT;
+diff -ruN a/include/linux/fs.h b/include/linux/fs.h
+--- linux-orig/include/linux/fs.h	2026-12-02 11:52:15.835677974 +0100
++++ linux/include/linux/fs.h	2026-12-02 11:52:21.596163253 +0100
+@@ -2670,6 +2670,21 @@
+ 		module_put((_fops)->owner);				\
+ })
+ 
++#if IS_MODULE(CONFIG_AUFS_FS)
++/* fs/au_mf.c */
++const struct path *au_file_user_path(struct file *f);
++const struct inode *au_file_user_inode(struct file *f);
++#elif IS_BUILTIN(CONFIG_AUFS_FS)
++/* fs/aufs/mf.c */
++const struct path *au_do_file_user_path(struct file *f);
++const struct inode *au_do_file_user_inode(struct file *f);
++#define au_file_user_path(f)	au_do_file_user_path(f)
++#define au_file_user_inode(f)	au_do_file_user_inode(f)
++#else
++#define au_file_user_path(f)	NULL
++#define au_file_user_inode(f)	NULL
++#endif
++
+ /*
+  * This one is to be used *ONLY* from ->open() instances.
+  * fops must be non-NULL, pinned down *and* module dependencies
+@@ -2825,15 +2840,25 @@
+ /* Get the path to display in /proc/<pid>/maps */
+ static inline const struct path *file_user_path(const struct file *f)
+ {
++	const struct path *path;
++
+ 	if (unlikely(f->f_mode & FMODE_BACKING))
+ 		return backing_file_user_path(f);
++	path = au_file_user_path((struct file *)f);
++	if (path)
++		return path;
+ 	return &f->f_path;
+ }
+ /* Get the inode whose inode number to display in /proc/<pid>/maps */
+ static inline const struct inode *file_user_inode(const struct file *f)
+ {
++	const struct inode *inode;
++
+ 	if (unlikely(f->f_mode & FMODE_BACKING))
+ 		return d_inode(backing_file_user_path(f)->dentry);
++	inode = au_file_user_inode((struct file *)f);
++	if (inode)
++		return inode;
+ 	return file_inode(f);
+ }
+ 

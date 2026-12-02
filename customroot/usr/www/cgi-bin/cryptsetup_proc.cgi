@@ -22,7 +22,7 @@ fi
 
 sed -i '/^CRYPT_KEYFILE=/d' $CONF_MISC >& /dev/null
 if test -n "$keyfile"; then
-	echo "CRYPT_KEYFILE=\"$(httpd -d $keyfile)\"" >> $CONF_MISC
+	echo "CRYPT_KEYFILE=\"$(httpd -d "$keyfile")\"" >> $CONF_MISC
 fi
 
 cclose() {
@@ -62,7 +62,7 @@ if test "$action" = "Format"; then
 		fi
 	fi
 
-	res="$(cryptsetup -q --cipher="$(httpd -d $cipher)" --key-size=$nbits luksFormat --key-file=$CRYPT_KEYFILE /dev/$devto 2>&1)"
+	res="$(cryptsetup -q --cipher="$(httpd -d "$cipher")" --key-size=$nbits luksFormat --key-file=$CRYPT_KEYFILE /dev/$devto 2>&1)"
 	if test $? != 0; then
 		msg "$res"
 	fi

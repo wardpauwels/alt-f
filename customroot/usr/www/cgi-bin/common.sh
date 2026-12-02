@@ -621,18 +621,20 @@ js_gotopage() {
 
 check_cookie() {
 	if test -n "$HTTP_COOKIE" -a -O /tmp/cookie; then
-		ALTFID=$(echo $HTTP_COOKIE | sed -n 's/ALTFID=\([^[:space:],;]*\).*/\1/p')   
-        if test -n "$ALTFID"; then
-			if test $(expr $(date +%s) - $(date +%s -r /tmp/cookie) ) -lt 1800; then
-				if test "$(cat /tmp/cookie)" = "${ALTFID}"; then
-					touch /tmp/cookie
-					return
-				else
-					logger -t httpd "Unautorized access from $REMOTE_ADDR with cookie \"${ALTFID}\""
-				fi
-			fi
+		# one cookie per line, then take the one named exactly ALTFID: the browser
+		# also sends cookies of other services on the same host (any port)
+		ALTFID=$(echo "$HTTP_COOKIE" | tr ';' '\n' | \
+			sed -n 's/^[[:space:]]*ALTFID=\([^[:space:],]*\).*/\1/p' | head -n 1)
+		if test $(expr $(date +%s) - $(date +%s -r /tmp/cookie) ) -ge 1800; then
+			rm /tmp/cookie # the session expired
+		elif test -n "$ALTFID" -a "$(cat /tmp/cookie)" = "${ALTFID}"; then
+			touch /tmp/cookie
+			return
+		elif test -n "$ALTFID"; then
+			# refuse, but keep the valid session: a stale or forged cookie must
+			# not log out the administrator
+			logger -t httpd "Unauthorized access from $REMOTE_ADDR with cookie \"${ALTFID}\""
 		fi
-		rm /tmp/cookie
 	fi
 	html_header
 	cat<<-EOF

@@ -348,9 +348,9 @@ filesys() {
 			if res=$(tune2fs -l $dsk 2> /dev/null); then
 				eval $(echo "$res" | awk \
 					'/^Filesystem state:/ { if ($3 != "clean") printf "dirty=*;"} \
-					/^Mount count:/ {FS=":"; printf "curr_cnt=%d;", $2} \
-					/^Maximum mount count:/ {FS=":"; printf "max_cnt=%d;", $2} \
-					/^Next check after:/ {FS=" "; 
+					/^Mount count:/ { printf "curr_cnt=%d;", $3 } \
+					/^Maximum mount count:/ { printf "max_cnt=%d;", $4 } \
+					/^Next check after:/ {
 						mth = index("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", $5) / 4 + 1; 
 						printf "days=\"%s-%d-%s %s\";", $8, mth, $6, $7 }')
 			fi

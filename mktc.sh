@@ -1,4 +1,4 @@
-#/bin/bash
+#!/bin/bash
 
 #download br-2019 if not exists
 #make sdk
@@ -63,10 +63,14 @@ cd $BLDDIR/br-$BR_VER
 if ! grep -q "UCLIBC_VERSION = 1.0.44" package/uclibc/uclibc.mk; then
 	(cd package/uclibc/
 	sed -i 's/UCLIBC_VERSION =.*$/UCLIBC_VERSION = 1.0.44/' uclibc.mk
-	rename .patch .patch- *.patch
 	echo "sha256  7df9d987955827382f1c2400da513456becbb6f868bdfd37737265f1cbeec994  uClibc-ng-1.0.44.tar.xz" >> uclibc.hash
 	)
 fi
+# buildroot's patches are for uclibc 1.0.31 and don't apply to 1.0.44: disable them.
+# (a plain loop: 'rename' syntax differs between distributions, or is missing)
+for p in package/uclibc/*.patch; do
+	if test -f "$p"; then mv "$p" "$p-"; fi
+done
 
 if ! test -h dl; then
 	if ! test -e ../../dl; then
@@ -77,8 +81,15 @@ fi
 
 # make olddefconfig for buildroot and uclibc?! 'make toolchain' does it for uclibc
 
-if ! test -f output/host/bin/arm-linux-gcc; then
-	make V=1 toolchain 
+# Always run it: it is incremental, and arm-linux-gcc already exists long before
+# the C library is installed, so testing for it skipped half-built toolchains.
+if ! make V=1 toolchain; then
+	echo "mktc: toolchain build FAILED."
+	exit 1
+fi
+if ! test -f output/host/arm-buildroot-linux-uclibcgnueabi/sysroot/lib/ld-uClibc.so.0; then
+	echo "mktc: toolchain built but uClibc is missing from the sysroot."
+	exit 1
 fi
 
 cd ../..

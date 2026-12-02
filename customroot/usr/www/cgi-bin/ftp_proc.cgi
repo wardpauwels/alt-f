@@ -21,7 +21,7 @@ if test -n "$anon_root"; then
 fi
 
 if test -n "$denyusers"; then
-	denyusers=$(httpd -d $denyusers)
+	denyusers=$(httpd -d "$denyusers")
 	userlist_enable=yes
 else
 	denyusers=""

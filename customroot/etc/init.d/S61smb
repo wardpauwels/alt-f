@@ -8,7 +8,7 @@ SMB_OPTS=-D
 NAME2=nmbd
 NMB_OPTS=-D
 SMB_CONF=/etc/samba/smb.conf
-SMB_PRIV=/var/lib/samba/private
+SMB_PRIV=/tmp/lib/samba/private
 CONF_INETD=/etc/inetd.conf
 SWAT_BIN=/usr/sbin/swat
 STUNNEL_BIN=/usr/bin/stunnel
@@ -17,12 +17,24 @@ REQUIRE=wsdd2
 
 RETVAL=0
 
-sinit() {
-	# Make directories
-	for i in lib cache log run; do
-		if ! test -d $i; then mkdir -p /var/$i/samba; fi
+# samba's state, private (secrets.tdb, messaging sockets), lock and cache dirs
+# must not change while it runs: /var/lib (-> /tmp/lib at boot) is hidden by
+# the Alt-F folder's var/lib when that folder is mounted, and smbd processes
+# then can't reach each other (writes hang). Use the /tmp paths directly,
+# also in smb.conf files saved by older Alt-F versions.
+samba_dirs() {
+	mkdir -p $SMB_PRIV /tmp/lock/samba /tmp/cache/samba /tmp/log/samba /tmp/run/samba
+	chmod 700 $SMB_PRIV
+	for o in "state directory = /tmp/lib/samba" "private dir = $SMB_PRIV" \
+		"lock directory = /tmp/lock/samba" "cache directory = /tmp/cache/samba"; do
+		if ! grep -qi "^[[:space:]]*${o%% =*}[[:space:]]*=" $SMB_CONF; then
+			sed -i "/^\[[Gg]lobal\]/a\\	$o" $SMB_CONF
+		fi
 	done
-	if ! test -d $SMB_PRIV; then mkdir -p $SMB_PRIV; fi
+}
+
+sinit() {
+	samba_dirs
 
 	# add or delete swat from inetd.conf
 	if $(nmbd -V | grep -q '3.6'); then
@@ -55,6 +67,7 @@ sinit() {
 }
 
 istart() {
+	samba_dirs
 	start $NAME2 -- $NMB_OPTS
 	st=$?
 

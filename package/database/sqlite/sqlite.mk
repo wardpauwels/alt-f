@@ -4,8 +4,9 @@
 #
 #############################################################
 
-SQLITE_VERSION = 3080700
-SQLITE_SITE = http://www.sqlite.org/2014
+# 3.48 is the last release with an autoconf build (3.49+ use autosetup)
+SQLITE_VERSION = 3480000
+SQLITE_SITE = https://www.sqlite.org/2025
 
 #SQLITE_VERSION = 3080803
 #SQLITE_SITE = http://www.sqlite.org/2015
