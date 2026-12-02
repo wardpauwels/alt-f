@@ -181,6 +181,7 @@ pre {
 	padding: 10px 12px;
 	overflow: auto;
 }
+summary { cursor: pointer; color: var(--accent); font-weight: 600; margin: 6px 0; }
 
 /* sections as cards */
 fieldset {
