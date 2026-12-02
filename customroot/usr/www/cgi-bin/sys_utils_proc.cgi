@@ -298,7 +298,17 @@ case "$action" in
 			echo "<script type="text/javascript">parent.location.reload(true)</script></body></html>"
 			exit 0
 		fi
-		(cd $THM_DIR; ln -sf $(httpd -d "$set_thm") default.thm)
+		# keep the choice in misc.conf, which is saved with the settings
+		set_thm=$(httpd -d "$set_thm")
+		if test -f "$THM_DIR/$set_thm" -a "$set_thm" = "$(basename "$set_thm")" -a "$set_thm" != "$THEME"; then
+			sed -i '/^THEME=/d' $CONFM
+			echo "THEME=$set_thm" >> $CONFM
+			(cd $THM_DIR; ln -sf $set_thm default.thm)
+			# reload both frames, the side menu uses the theme too
+			html_header
+			echo "<script type="text/javascript">parent.location.reload(true)</script></body></html>"
+			exit 0
+		fi
 		;;
 
 	UploadTheme)
@@ -329,16 +339,17 @@ case "$action" in
 
 	DeleteTheme)
 		set_thm=$(httpd -d "$set_thm")
-		if test "$set_thm" = "dull.thm"; then
-			msg "Can't delete default theme."
+		if test "$set_thm" = "dull.thm" -o "$set_thm" = "modern.thm"; then
+			msg "Can't delete a built-in theme."
 			exit 0
 		fi
 
 		thm_name=$(basename $set_thm .thm)
 
-		if test $(readlink $THM_DIR/default.thm) = "$set_thm"; then
-			(cd $THM_DIR; ln -sf dull.thm default.thm)
+		if test "$(readlink $THM_DIR/default.thm)" = "$set_thm"; then
+			(cd $THM_DIR; ln -sf modern.thm default.thm)
 		fi
+		sed -i "/^THEME=$set_thm\$/d" $CONFM
 
 		rm -rf $THM_DIR/$set_thm $THM_DIR/$thm_name
 		;;

@@ -391,6 +391,7 @@ html_header() {
 		<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 		<html><head profile="http://www.w3.org/2005/10/profile">
 		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<link rel="icon" type="image/png" href="../dns-323.png">
 		<style type="text/css">
 			$(echo "$LOCAL_STYLE")
@@ -758,6 +759,8 @@ ttip() {
 menu_setup() {
 	cat<<-EOF
 		<script type="text/javascript">
+		var altfSideMenu = "$SIDE_MENU";
+		var altfHost = "$(hostname 2>/dev/null)";
 		var menu = new Array();
 		var men = {label:"Logout", url:"/cgi-bin/logout.cgi"};
 		menu.push(men);
@@ -776,9 +779,13 @@ menu_setup() {
 	echo "</script>"
 }
 
+# the theme chosen in System->Utilities is kept in misc.conf (saved with the settings)
 load_thm() {
-	local SCRIPTS=/scripts
-	if test -f /usr/www/$SCRIPTS/$1; then
+	local SCRIPTS=/scripts thm=$1
+	if test "$thm" = default.thm -a -n "$THEME" -a -f /usr/www/$SCRIPTS/$THEME; then
+		thm=$THEME
+	fi
+	if test -f /usr/www/$SCRIPTS/$thm; then
 		while read ln; do
 			if echo $ln | grep -q .js; then
 				echo "<script type=\"text/javascript\" src=\"$SCRIPTS/$ln\"></script>"
@@ -787,7 +794,7 @@ load_thm() {
 			elif echo $ln | grep -q .thm; then
 				load_thm $ln
 			fi
-		done < /usr/www/$SCRIPTS/$1
+		done < /usr/www/$SCRIPTS/$thm
 	fi
 }
 
@@ -803,6 +810,7 @@ write_header() {
 		<html>
 		<head profile="http://www.w3.org/2005/10/profile">
 		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<link rel="icon" type="image/png" href="../dns-323.png">
 	EOF
 

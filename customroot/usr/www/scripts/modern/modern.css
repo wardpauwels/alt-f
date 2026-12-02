@@ -1,0 +1,545 @@
+/* Alt-F "modern" theme. Light and dark palettes; "auto" follows the system
+ * setting. modern.js sets <html data-scheme="light|dark"> to force one. */
+:root {
+	color-scheme: light;
+	--accent: #2563eb;
+	--accent-dark: #1d4ed8;
+	--accent-ring: rgba(37, 99, 235, 0.2);
+	--bg: #f4f6fa;
+	--card: #ffffff;
+	--soft: #f8fafc;
+	--soft2: #f1f5f9;
+	--line: #e2e8f0;
+	--line2: #cbd5e1;
+	--text: #1e293b;
+	--muted: #64748b;
+	--faint: #94a3b8;
+	--input: #ffffff;
+	--shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+	--pop-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+	--green: #16a34a;
+	--red: #dc2626;
+	--red-line: #fca5a5;
+	--blue: #2563eb;
+	--hl: #eff6ff;
+	--note-bg: #fff7ed;
+	--note-line: #fed7aa;
+	--note-edge: #f97316;
+	--note-text: #9a3412;
+	--tip-bg: #1e293b;
+	--tip-text: #f8fafc;
+	--meter-track: #e2e8f0;
+	--meter-ok: #4ade80;
+	--meter-warn: #facc15;
+	--meter-bad: #f87171;
+	--meter-text: #0f172a;
+	--side: #0f172a;
+	--side-hover: #1e293b;
+	--side-line: #1e293b;
+	--side-text: #cbd5e1;
+	--side-dim: #94a3b8;
+	--side-faint: #64748b;
+	--font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* the dark palette, twice: forced, or automatic when the system is dark */
+:root[data-scheme=dark] {
+	color-scheme: dark;
+	--accent: #3b82f6;
+	--accent-dark: #2563eb;
+	--accent-ring: rgba(59, 130, 246, 0.35);
+	--bg: #0b1120;
+	--card: #131c2e;
+	--soft: #0f1829;
+	--soft2: #1a2438;
+	--line: #243047;
+	--line2: #334155;
+	--text: #e2e8f0;
+	--muted: #94a3b8;
+	--faint: #64748b;
+	--input: #0b1120;
+	--shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--pop-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+	--green: #4ade80;
+	--red: #f87171;
+	--red-line: #7f1d1d;
+	--blue: #60a5fa;
+	--hl: #162544;
+	--note-bg: #2a1a0c;
+	--note-line: #7c2d12;
+	--note-edge: #f97316;
+	--note-text: #fdba74;
+	--tip-bg: #334155;
+	--tip-text: #f8fafc;
+	--meter-track: #334155;
+	--meter-ok: #16a34a;
+	--meter-warn: #ca8a04;
+	--meter-bad: #dc2626;
+	--meter-text: #f8fafc;
+	--side: #070b16;
+	--side-hover: #172033;
+	--side-line: #172033;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-scheme=light]) {
+		color-scheme: dark;
+		--accent: #3b82f6;
+		--accent-dark: #2563eb;
+		--accent-ring: rgba(59, 130, 246, 0.35);
+		--bg: #0b1120;
+		--card: #131c2e;
+		--soft: #0f1829;
+		--soft2: #1a2438;
+		--line: #243047;
+		--line2: #334155;
+		--text: #e2e8f0;
+		--muted: #94a3b8;
+		--faint: #64748b;
+		--input: #0b1120;
+		--shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+		--pop-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+		--green: #4ade80;
+		--red: #f87171;
+		--red-line: #7f1d1d;
+		--blue: #60a5fa;
+		--hl: #162544;
+		--note-bg: #2a1a0c;
+		--note-line: #7c2d12;
+		--note-edge: #f97316;
+		--note-text: #fdba74;
+		--tip-bg: #334155;
+		--tip-text: #f8fafc;
+		--meter-track: #334155;
+		--meter-ok: #16a34a;
+		--meter-warn: #ca8a04;
+		--meter-bad: #dc2626;
+		--meter-text: #f8fafc;
+		--side: #070b16;
+		--side-hover: #172033;
+		--side-line: #172033;
+	}
+}
+
+html {
+	height: 100%;
+	background: var(--bg);
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	height: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 20px 28px 28px;
+	background: var(--bg);
+	color: var(--text);
+	font: 14px/1.5 var(--font);
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { vertical-align: middle; }
+hr { border: 0; border-top: 1px solid var(--line); }
+
+/* page title, messages */
+h2.title {
+	text-align: left;
+	font-size: 22px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	margin: 2px 0 18px;
+}
+h2.title img { opacity: 0.55; width: 18px; height: 18px; margin-left: 4px; }
+h2.title img:hover { opacity: 1; }
+h3, h4 { font-weight: 600; }
+.title, .warn, .error { text-align: center; }
+.warn, .blue { color: var(--blue); }
+.green { color: var(--green); }
+.error, .red { color: var(--red); text-decoration: none; }
+h5.error {
+	text-align: left;
+	font-size: 13px;
+	font-weight: 500;
+	margin: -6px 0 18px;
+	padding: 9px 14px;
+	background: var(--note-bg);
+	border: 1px solid var(--note-line);
+	border-left: 4px solid var(--note-edge);
+	border-radius: 8px;
+}
+h5.error a.error { color: var(--note-text); }
+h5.error img { display: none; }
+.highcol { background: var(--hl); text-align: center; }
+[style*="color:blue"] { color: var(--blue) !important; }
+[style*="color:red"] { color: var(--red) !important; }
+
+pre {
+	font-family: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+	font-size: 12.5px;
+	background: var(--soft);
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	padding: 10px 12px;
+	overflow: auto;
+}
+
+/* sections as cards */
+fieldset {
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	padding: 14px 18px 16px;
+	margin: 0 0 18px;
+	box-shadow: var(--shadow);
+	min-width: 0;
+	overflow-x: auto;
+}
+fieldset::after { content: ""; display: table; clear: both; }
+legend {
+	float: left;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0 0 9px;
+	margin: 0 0 10px;
+	border-bottom: 1px solid var(--line);
+	font-size: 12.5px;
+	font-weight: 650;
+	font-style: normal;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+legend + * { clear: both; }
+fieldset fieldset { box-shadow: none; background: var(--soft); }
+
+/* pages whose form has no sections get one card around it */
+body > form:not(:has(fieldset)):has(input:not([type=hidden]), select, textarea) {
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	padding: 14px 18px 16px;
+	margin: 0 0 18px;
+	box-shadow: var(--shadow);
+	overflow-x: auto;
+}
+
+/* login */
+form[name=loginf] {
+	display: inline-block;
+	margin-top: 8vh;
+	padding: 26px 30px 22px;
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	box-shadow: var(--pop-shadow);
+}
+form[name=loginf]::before {
+	content: "Sign in";
+	display: block;
+	margin-bottom: 14px;
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--text);
+}
+form[name=loginf] input[type=password] { width: 220px; padding: 7px 10px; }
+form[name=loginf] input[type=submit] { padding: 7px 16px; }
+
+/* tables */
+table { border-collapse: collapse; }
+th, td { padding: 4px 8px; }
+th {
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: var(--muted);
+	border-bottom: 1px solid var(--line);
+}
+table:has(th) tr + tr > td { border-top: 1px solid var(--soft2); }
+
+/* form controls */
+input, select, textarea, button { font-family: var(--font); }
+input[type=text], input[type=password], input[type=number], input[type=email],
+input:not([type]), select, textarea {
+	font-size: 13.5px;
+	color: var(--text);
+	background: var(--input);
+	border: 1px solid var(--line2);
+	border-radius: 6px;
+	padding: 4px 8px;
+	max-width: 100%;
+	box-sizing: border-box;
+	margin: 1px 0;
+}
+select { padding: 3px 6px; }
+input:focus, select:focus, textarea:focus {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px var(--accent-ring);
+}
+input:disabled, select:disabled, textarea:disabled, .dim { background: var(--soft2) !important; color: var(--faint); }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); vertical-align: middle; margin: 3px 4px; }
+
+input[type=submit], input[type=button], input[type=reset], button,
+input[type=file]::file-selector-button {
+	font-size: 13px;
+	font-weight: 500;
+	color: #fff;
+	background: var(--accent);
+	border: 1px solid var(--accent);
+	border-radius: 6px;
+	padding: 4px 12px;
+	margin: 2px 2px;
+	cursor: pointer;
+	transition: background 0.12s;
+}
+input[type=submit]:hover, input[type=button]:hover, input[type=reset]:hover, button:hover {
+	background: var(--accent-dark);
+	border-color: var(--accent-dark);
+}
+input[type=submit]:disabled, input[type=button]:disabled, button:disabled { opacity: 0.45; cursor: default; }
+/* secondary and destructive buttons */
+input[value=Back], input[value=Cancel], input[value=Close], input[value=Refresh],
+input[value=Help], input[value=Clear], input[type=reset] {
+	color: var(--text);
+	background: var(--card);
+	border-color: var(--line2);
+}
+input[value=Back]:hover, input[value=Cancel]:hover, input[value=Close]:hover, input[value=Refresh]:hover,
+input[value=Help]:hover, input[value=Clear]:hover, input[type=reset]:hover {
+	background: var(--soft2);
+	border-color: var(--faint);
+}
+input[value^=Delete], input[value^=Remove], input[value^=Destroy], input[value^=Format],
+input[value^=Wipe], input[value=Erase], input[value=Poweroff], input[value=Reboot] {
+	background: var(--card);
+	color: var(--red);
+	border-color: var(--red-line);
+}
+input[value^=Delete]:hover, input[value^=Remove]:hover, input[value^=Destroy]:hover, input[value^=Format]:hover,
+input[value^=Wipe]:hover, input[value=Erase]:hover, input[value=Poweroff]:hover, input[value=Reboot]:hover {
+	background: #dc2626;
+	color: #fff;
+	border-color: #dc2626;
+}
+input[type=file] { font-size: 13px; }
+
+/* user.cgi toolbar buttons */
+.tb_on, .tb_off { border: 1px solid var(--line2) !important; border-radius: 6px; }
+.tb_on { background: var(--hl) !important; }
+.tb_off { background: var(--soft2) !important; }
+
+/* tooltips */
+.ttip {
+	position: absolute;
+	visibility: hidden;
+	z-index: 2000;
+	max-width: min(380px, 85vw);
+	padding: 8px 11px;
+	font: 12.5px/1.45 var(--font);
+	color: var(--tip-text);
+	background: var(--tip-bg);
+	border-radius: 8px;
+	box-shadow: var(--pop-shadow);
+}
+.ttip a { color: #93c5fd; }
+
+/* bar graphs (colours set inline by drawbargraph) */
+.meter-wrap {
+	position: relative;
+	z-index: 100;
+	height: 16px;
+	min-width: 60px;
+	background: var(--meter-track);
+	border-radius: 999px;
+	overflow: hidden;
+}
+.meter-value { height: 16px; }
+.meter-value[style*="#6F6"] { background-color: var(--meter-ok) !important; }
+.meter-value[style*="#FF5"] { background-color: var(--meter-warn) !important; }
+.meter-value[style*="#F66"] { background-color: var(--meter-bad) !important; }
+.meter-text {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	text-align: center;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 16px;
+	color: var(--meter-text) !important;
+}
+
+/* scheme switch (side menu footer and top bar) */
+.scheme { display: inline-flex; }
+.scheme .ico-sun, .scheme .ico-moon, .scheme .ico-auto { display: none; }
+.scheme[data-m=light] .ico-sun, .scheme[data-m=dark] .ico-moon, .scheme[data-m=auto] .ico-auto { display: block; }
+
+/* top bar, used when the side menu is disabled */
+.topbar {
+	position: sticky;
+	top: 0;
+	z-index: 1000;
+	display: flex;
+	align-items: center;
+	min-height: 46px;
+	margin: -20px -28px 20px;
+	padding: 0 16px;
+	background: var(--side);
+}
+.tb-brand { color: #fff; font-weight: 700; font-size: 15px; margin-right: 14px; }
+.tb-menu, .tb-menu ul { list-style: none; margin: 0; padding: 0; }
+.tb-menu { display: flex; flex-wrap: wrap; }
+.tb-menu > li { position: relative; }
+.tb-menu > li > a { display: block; padding: 12px; color: var(--side-text); }
+.tb-menu > li > a:hover { color: #fff; background: var(--side-hover); text-decoration: none; }
+.tb-menu ul {
+	display: none;
+	position: absolute;
+	left: 0;
+	top: 100%;
+	min-width: 190px;
+	padding: 6px;
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	box-shadow: var(--pop-shadow);
+}
+.tb-menu li:hover > ul, .tb-menu li:focus-within > ul { display: block; }
+.tb-menu ul a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--text); }
+.tb-menu ul a:hover { background: var(--soft2); text-decoration: none; }
+.tb-menu .sep { height: 1px; margin: 5px 4px; background: var(--line); }
+.tb-right { margin-left: auto; display: flex; align-items: center; }
+.tb-right a, .tb-right button {
+	display: flex;
+	align-items: center;
+	padding: 12px;
+	margin: 0;
+	color: var(--side-text);
+	background: none;
+	border: 0;
+	border-radius: 0;
+}
+.tb-right a:hover, .tb-right button:hover { color: #fff; background: var(--side-hover); text-decoration: none; }
+
+/* --- side menu (nav frame) --- */
+html:has(body.altf-nav) { background: var(--side); scrollbar-color: #334155 var(--side); }
+body.altf-nav {
+	display: flex;
+	flex-direction: column;
+	min-height: 100%;
+	height: auto;
+	padding: 0;
+	overflow-x: hidden;
+	background: var(--side);
+	color: var(--side-text);
+	font-size: 14px;
+	user-select: none;
+	scrollbar-width: thin;
+	scrollbar-color: #334155 var(--side);
+}
+.ico {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.sb-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 12px;
+	border-bottom: 1px solid var(--side-line);
+}
+.sb-toggle {
+	display: flex;
+	margin: 0;
+	padding: 7px;
+	color: var(--side-dim);
+	background: none;
+	border: 0;
+	border-radius: 8px;
+}
+.sb-toggle:hover { color: #fff; background: var(--side-hover); }
+.sb-brand { min-width: 0; line-height: 1.25; }
+.sb-brand b { display: block; color: #fff; font-size: 16px; letter-spacing: 0.01em; }
+.sb-brand span {
+	display: block;
+	font-size: 12px;
+	color: var(--side-faint);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.sb-nav { flex: 1; padding: 10px 8px; }
+.sb-nav ul { list-style: none; margin: 0; padding: 0; }
+.sb-nav a, .grp-h, .sb-foot a, .sb-foot button {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 1px 0;
+	padding: 8px 10px;
+	color: var(--side-text);
+	background: none;
+	border: 0;
+	border-radius: 8px;
+	font: inherit;
+	font-weight: normal;
+	text-align: left;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.sb-nav a:hover, .grp-h:hover, .sb-foot a:hover, .sb-foot button:hover {
+	color: #fff;
+	background: var(--side-hover);
+	text-decoration: none;
+}
+.grp-h .chev { width: 14px; height: 14px; margin-left: auto; opacity: 0.6; transition: transform 0.15s; }
+.grp.open > .grp-h .chev { transform: rotate(90deg); }
+.grp.open > .grp-h { color: #fff; }
+.grp-b { display: none; margin: 0 0 6px 19px !important; border-left: 1px solid var(--side-line); }
+.grp.open > .grp-b { display: block; }
+.grp-b a { padding: 6px 10px 6px 14px; margin-left: 6px; width: calc(100% - 6px); font-size: 13.5px; color: var(--side-dim); }
+.grp-b .act a { color: var(--side-faint); font-size: 12.5px; }
+.grp-b .empty { padding: 6px 10px 6px 20px; font-size: 12.5px; color: #475569; font-style: italic; }
+.grp-b .sep { height: 1px; margin: 4px 0 4px 20px; background: var(--side-line); }
+.sb-sep { height: 1px; margin: 8px 10px; background: var(--side-line); }
+.sb-nav a.active, .sb-foot a.active { color: #fff; background: var(--accent); }
+.sb-foot { padding: 8px; border-top: 1px solid var(--side-line); }
+
+/* collapsed: icons only */
+body.collapsed .lbl, body.collapsed .sb-brand, body.collapsed .chev,
+body.collapsed .grp-b, body.collapsed .sb-sep { display: none !important; }
+body.collapsed .sb-head { justify-content: center; padding: 14px 0; }
+body.collapsed .sb-nav { padding: 10px 6px; }
+body.collapsed .sb-nav a, body.collapsed .grp-h, body.collapsed .sb-foot a,
+body.collapsed .sb-foot button { justify-content: center; padding: 10px 0; }
+body.collapsed .grp:has(a.active) > .grp-h { color: #fff; background: var(--accent); }
+
+/* phones: the open side menu fills the screen, items are bigger */
+body.mobile .sb-nav a, body.mobile .grp-h, body.mobile .sb-foot a, body.mobile .sb-foot button { padding: 11px 12px; font-size: 15px; }
+body.mobile .grp-b a { padding: 9px 12px 9px 16px; font-size: 15px; }
+body.mobile.collapsed .sb-nav a, body.mobile.collapsed .grp-h,
+body.mobile.collapsed .sb-foot a, body.mobile.collapsed .sb-foot button { padding: 12px 0; }
+
+/* small screens (content pages) */
+@media (max-width: 640px) {
+	body { padding: 12px 12px 20px; font-size: 14px; }
+	h2.title { font-size: 19px; margin-bottom: 12px; }
+	h5.error { margin-top: 0; }
+	fieldset, body > form:not(:has(fieldset)):has(input:not([type=hidden]), select, textarea) {
+		padding: 12px 12px 14px;
+		border-radius: 10px;
+		margin-bottom: 12px;
+	}
+	th, td { padding: 4px 5px; }
+	input[type=text], input[type=password], input[type=number], input:not([type]), select, textarea { font-size: 16px; }
+	input[type=submit], input[type=button], input[type=reset], button { padding: 7px 12px; }
+	.topbar { margin: -12px -12px 12px; padding: 0 6px; }
+	form[name=loginf] { margin-top: 4vh; padding: 20px; }
+	form[name=loginf] input[type=password] { width: 170px; }
+}

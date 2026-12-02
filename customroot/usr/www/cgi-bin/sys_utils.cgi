@@ -46,7 +46,8 @@ fi
 if test "$TOP_MENU" = "no"; then notop_chk="checked"; fi
 if test "$SIDE_MENU" = "no"; then noside_chk="checked"; fi
 
-def_thm=$(basename $(readlink -f $THM_DIR/default.thm))
+def_thm=$THEME
+if ! test -f "$THM_DIR/$def_thm"; then def_thm=$(basename $(readlink -f $THM_DIR/default.thm)); fi
 for i in $THM_DIR/*.thm; do
 	if ! test -h $i; then
 		thm=$(basename $i)

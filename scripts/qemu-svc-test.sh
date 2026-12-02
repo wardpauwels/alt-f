@@ -60,12 +60,15 @@ t_web() {
 # every read-only page; *_proc.cgi change settings and are tested on their own
 ERRS="not found|syntax error|unexpected|can't open|can't create|unknown operand|bad number|applet not found|invalid option|unrecognized option|Segmentation|Illegal instruction|Permission denied|parameter not set|not in a loop"
 t_pages() {
-	local n=0 bad=0 b code
+	local n=0 bad=0 b code want
 	for b in $(guest 'ls -1 /usr/www/cgi-bin | cat' | tr -d '\r' | grep '^[a-zA-Z0-9_-]*\.cgi$'); do
 		case $b in *_proc.cgi|logout.cgi|login.cgi|reboot*|poweroff*|*_lib.cgi) continue;; esac
+		# bookmark.cgi is an action, not a page: it saves the shortcut and redirects back (303)
+		want=200; case $b in bookmark.cgi) want=303;; esac
 		code=$(curl -s -b $JAR -o $OUT/$b.html -w "%{http_code}" --max-time 60 $WEB/cgi-bin/$b)
 		n=$((n+1))
-		if [ "$code" != 200 ]; then ko "page $b" "HTTP $code"; bad=$((bad+1))
+		if [ "$code" != $want ]; then ko "page $b" "HTTP $code"; bad=$((bad+1))
+		elif [ $want != 200 ]; then :
 		elif grep -q 'login.cgi?' $OUT/$b.html && ! grep -q '<form' $OUT/$b.html; then ko "page $b" "redirected to login"; bad=$((bad+1))
 		elif grep -qaE "$ERRS" $OUT/$b.html; then ko "page $b" "$(grep -oaE ".{0,60}($ERRS).{0,40}" $OUT/$b.html | head -1)"; bad=$((bad+1))
 		fi
