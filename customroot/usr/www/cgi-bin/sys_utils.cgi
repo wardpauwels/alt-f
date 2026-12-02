@@ -229,9 +229,9 @@ cat<<-EOF
 	<fieldset><legend>Theme</legend>
 	<form id="sysutilsf2" name="sysutilsf2" action="/cgi-bin/sys_utils_proc.cgi" method="post">
 	<select name="set_thm" onchange="document.sysutilsf2.theme.value='theme'; return submit()">$opt</select>
-	<input type=submit name=action value="DeleteTheme">
-	Disable top menu:<input $notop_chk type="checkbox" name="notop_menu" value="no" onchange="document.sysutilsf2.theme.value='theme'; return submit()">
-	Disable side menu:<input $noside_chk type="checkbox" name="noside_menu" value="no" onchange="document.sysutilsf2.theme.value='theme'; return submit()">
+	<input type=submit name=action value="DeleteTheme"><br>
+	<label class="opt"><input $notop_chk type="checkbox" name="notop_menu" value="no" onchange="document.sysutilsf2.theme.value='theme'; return submit()"> Disable top menu</label><br>
+	<label class="opt"><input $noside_chk type="checkbox" name="noside_menu" value="no" onchange="document.sysutilsf2.theme.value='theme'; return submit()"> Disable side menu</label>
 	<input type="hidden" name="theme" value=""><br><br>
 	</form>
 	<form action="/cgi-bin/sys_utils_proc.cgi" method="post" enctype="multipart/form-data">
