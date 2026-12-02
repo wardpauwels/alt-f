@@ -1,72 +1,7 @@
-Alt-F changes
-=============
+Alt-F's own changelog is CHANGELOG.md.
 
-Alt-F 1.1RC1 (in development, December 2026)
----------------------------------------------
-
-Release notes for Alt-F 1.0 and older are in the NEWS file.
-
-Supported boxes
-	DNS-320 rev A and B, DNS-320L, DNS-325 and DNR-322L. Support for the
-	DNS-321, DNS-323 and DNS-327L has been dropped, as have the duplicate
-	Samba 3 packages.
-
-Kernel and toolchain
-	- Linux 6.12.120 LTS (was 4.14), with the kernel patches carried over.
-	- Toolchain gcc 7.4 with uClibc-ng 1.0.44, built by mktc.sh.
-	- Kernel config: both members of the optimization choice set and
-	  olddefconfig used, so a build never stops for questions; gcc plugins
-	  off (gcc 7.4 crashes on 6.12 with structleak).
-	- Kernel modules list updated for 6.12.120.
-
-Security updates
-	busybox 1.20.2 -> 1.38.0, openssl 1.1.1w -> 3.5.10 LTS, dropbear
-	2026.94, openssh 10.6p2, stunnel 5.82, curl 8.23.0, dnsmasq 2.93,
-	rsync 3.5.2, minidlna 1.3.3, expat 2.11.0, libexif 0.6.26,
-	sqlite 3.48.0, libevent 2.1.13, ntfs-3g 2026.7.7, cifs-utils 6.15,
-	cryptodev 1.14, libogg 1.3.6, libvorbis 1.3.7; wsdd2 from the
-	OpenWrt mirror (its upstream is gone).
-	- telnet is disabled by default (ssh is on).
-	- Samba requires SMB2 or newer (SMB1 is refused).
-
-Web interface
-	- New "modern" theme, now the default: side menu with collapsible
-	  groups that can be folded to an icon strip, light, dark or automatic
-	  colours (following the computer's setting), and a layout that works
-	  on phones. The old "dull" theme is still available
-	  (System->Utilities, Theme).
-	- The theme choice is kept in misc.conf, so it is saved with the
-	  settings.
-	- Login fixes: no login loop when the browser sends cookies of other
-	  services; a wrong cookie no longer logs out the administrator.
-	- The status page stays public, as in earlier releases.
-	- Fixes from testing every page with busybox 1.38 (awk, glob, httpd).
-	- System->Utilities, Theme: the menu checkboxes are on their own lines.
-	- About page: current boxes, versions of the main components, working
-	  links; it now needs a login.
-
-Fixes
-	- Boot: DHCP lease renewal, TLS certificate creation, cron and atd.
-	- Stopping NFS no longer hangs (disk wizard, eject, StopAll).
-	- RAID: chunk size only for raid0/raid5 (mdadm refuses it for linear
-	  and raid1).
-	- hot.sh handles busybox 1.38 coldplug events.
-	- Samba keeps its state, private, lock and cache folders whether or
-	  not the Alt-F folder is in use.
-	- 69 symlinks that had been flattened into text files restored, and
-	  the executable bit on scripts.
-
-Testing
-	- scripts/qemu-boot-test.sh boots the real firmware images in QEMU
-	  (ARM versatilepb board, with emulated settings flash).
-	- scripts/qemu-svc-test.sh tests the web interface (every page),
-	  ssh/sftp, Samba, ftp over TLS and rsync on the running emulator.
-	- scripts/webtest-wsl.sh runs the web interface on a PC under qemu-user.
-	- Results: docs/TEST-REPORT.md.
-
-
-The rest of this file is the changelog of Buildroot (2009), the build
-system Alt-F is based on.
+This file is the changelog of Buildroot (2009), the build system Alt-F is
+based on.
 
 2009.08, Released August 31th, 2009:
 

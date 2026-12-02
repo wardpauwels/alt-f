@@ -1,3 +1,72 @@
+# Alt-F changelog
+
+## 1.1RC1 (in development, December 2026)
+
+### Supported boxes
+
+DNS-320 rev A and B, DNS-320L, DNS-325 and DNR-322L. Support for the
+DNS-321, DNS-323 and DNS-327L has been dropped, as have the duplicate
+Samba 3 packages.
+
+### Kernel and toolchain
+
+- Linux 6.12.120 LTS (was 4.14.268), with the kernel patches carried over.
+- Toolchain gcc 7.4 with uClibc-ng 1.0.44, built by `mktc.sh`.
+- Kernel config: both members of the optimization choice set and
+  `olddefconfig` used, so a build never stops for questions; gcc plugins
+  off (gcc 7.4 crashes on 6.12 with structleak).
+- Kernel modules list updated for 6.12.120.
+
+### Security updates
+
+busybox 1.20.2 → 1.38.0, openssl 1.1.1w → 3.5.10 LTS, dropbear 2026.94,
+openssh 10.6p2, stunnel 5.82, curl 8.23.0, dnsmasq 2.93, rsync 3.5.2,
+minidlna 1.3.3, expat 2.11.0, libexif 0.6.26, sqlite 3.48.0,
+libevent 2.1.13, ntfs-3g 2026.7.7, cifs-utils 6.15, cryptodev 1.14,
+libogg 1.3.6, libvorbis 1.3.7; wsdd2 from the OpenWrt mirror (its
+upstream is gone).
+
+- telnet is disabled by default (ssh is on).
+- Samba requires SMB2 or newer (SMB1 is refused).
+
+### Web interface
+
+- New "modern" theme, now the default: side menu with collapsible groups
+  that can be folded to an icon strip, light, dark or automatic colours
+  (following the computer's setting), and a layout that works on phones.
+  The old "dull" theme is still available (System → Utilities, Theme).
+- The theme choice is kept in `misc.conf`, so it is saved with the settings.
+- Login fixes: no login loop when the browser sends cookies of other
+  services; a wrong cookie no longer logs out the administrator.
+- The status page stays public, as in earlier releases.
+- Fixes from testing every page with busybox 1.38 (awk, glob, httpd).
+- System → Utilities, Theme: the menu checkboxes are on their own lines.
+- About page: current boxes, versions of the main components, working
+  links; it now needs a login.
+
+### Fixes
+
+- Boot: DHCP lease renewal, TLS certificate creation, cron and atd.
+- Stopping NFS no longer hangs (disk wizard, eject, StopAll).
+- RAID: chunk size only for raid0/raid5 (mdadm refuses it for linear and raid1).
+- `hot.sh` handles busybox 1.38 coldplug events.
+- Samba keeps its state, private, lock and cache folders whether or not
+  the Alt-F folder is in use.
+- 69 symlinks that had been flattened into text files restored, and the
+  executable bit on scripts.
+
+### Testing
+
+- `scripts/qemu-boot-test.sh` boots the real firmware images in QEMU
+  (ARM versatilepb board, with emulated settings flash).
+- `scripts/qemu-svc-test.sh` tests the web interface (every page),
+  ssh/sftp, Samba, ftp over TLS and rsync on the running emulator.
+- `scripts/webtest-wsl.sh` runs the web interface on a PC under qemu-user.
+- Results: [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
+
+## Changes after 1.0, by the original author (not released)
+
+```text
 all boxes: rootfs runs from flash, slower but saving 23MB of memory (already done in 323/321)
 
 dns-320l/327L auto-powerup, etc in System->Utilities
@@ -22,7 +91,11 @@ Allow more users in group, UCLIBC_*_BUFFER_SIZE 256 -> 1024
 TODO: use a stronger/longer password encryption method. Currently passwords are limited to 8 chars! thanks to Bill Rosenberg for uncovering it.
  users will probably have to have to re-create their passwords.
 
-=== October 13, 2017: Alt-F-1.0 is released
+```
+
+## 1.0 (October 13, 2017)
+
+```text
 
 Hi,
 
@@ -139,7 +212,11 @@ Firmware upgrading instructions:
   rm /usr/lib/ipkg/.fixed
   ipkg -update
  
-=== June 25, 2016: Alt-F-0.1RC5 is released
+```
+
+## 0.1RC5 (June 25, 2016)
+
+```text
 
 Some user relevant news and fixes:
 -DNS-327L-rev-Ax support. Some CPU capabilities are not yet used.
@@ -187,7 +264,11 @@ Known issues:
  kernel-modules-armv5 or kernel-modules-armv7 package, you have to install/un-install them.
 -If upgrading from previous releases, the ntp package will appear as installed, it can safely be removed.
 
-=== February 3, 2015: Alt-F-0.1RC4.1 is released
+```
+
+## 0.1RC4.1 (February 3, 2015)
+
+```text
 
 This is mainly a maintenance release, with all fixes for the RC4 applied
 and with some other minor fixes and improvements.
@@ -260,7 +341,11 @@ Some relevant user-related changes since RC4:
 -Filesystem Maintenance: fix display of unmounted devices
 -backup: allow excluding files/directories by using .rsync-filter files, using '-F --delete-excluded' rsync options
 
-=== June 24, 2014: Alt-F-0.1RC4 is released
+```
+
+## 0.1RC4 (June 24, 2014)
+
+```text
 
 -The DNS-320/325 is now supported. Supported devices are the DNS-320-rev-A1/A2, DNS-321-rev-A1/A2,
  DNS-323-rev-A1/B1/C1, DNS-325-rev-A1/A2, Conceptronic CH3SNAS, and Fujitsu-Siemens DUO 35-LR
@@ -320,7 +405,11 @@ known issues:
 -leds might work differently than described on different hardware revision boards
 -the transmitted/received bytes on the Status page wraps to zero at 4GB
 
-=== March 23, 2013: Alt-F-0.1RC3 is released
+```
+
+## 0.1RC3 (March 23, 2013)
+
+```text
 
 One year after 0.1RC2 and three years after 0.1B1, I'm pleased to announce 0.1RC3.
 This will be the last release before the final 1.0.
@@ -376,7 +465,11 @@ After one year I just don't remember all made changes. The most recent and notew
  administrative web server for http, or between ports 443 or 8443 for https, so the default
  80 and 443 port will be keep free for usage with the lighttpd server.
 
-=== February 21, 2012: Alt-F-0.1RC2 is released
+```
+
+## 0.1RC2 (February 21, 2012)
+
+```text
 
 -All packages in the base firmware updated to the last version (but e2fsprogs and samba,
 which is now at version 3.5.12; samba-3.6.3 and e2fsprogs-1.42 just don't fit
@@ -417,7 +510,11 @@ in the Firmware Upgrader web page before flashing this new version.
 Users that are using a reloaded Alt-F can proceed as above first, in order 
 to try the new version without messing up with the fun_plug installation. 
 
-=== October 13, 2011: Alt-F-0.1RC1 is released
+```
+
+## 0.1RC1 (October 13, 2011)
+
+```text
 
 -Alt-F can now be directly flashed using the vendor's firmware, no need for fun_plug
  (tested with D-Link firmware 1.09 on a rev-B1 hardware box)
@@ -471,7 +568,11 @@ to try the new version without messing up with the fun_plug installation.
 -LVM and cryptsetup might interfere Disk Partitioner.
  You might have to stop them manually if problems arise. 
 
-=== March 26, 2011: Alt-F-0.1B7 is released on Alt-F first anniversary
+```
+
+## 0.1B7 on Alt-F first anniversary (March 26, 2011)
+
+```text
 
 	In the previous 12 months Alt-F has seen 6 releases, which gives an average of
 	a new release every 2 months.
@@ -533,7 +634,11 @@ packages. Most if not all new packages will only work on 0.1B7.
 The old feed is still available under the name unstable-old 
 The experimental feed was deleted. 
 
-=== December 20, 2010: Alt-F-0.1B6 Released
+```
+
+## 0.1B6 (December 20, 2010)
+
+```text
 
 What's new:
 	-kernel 2.6.36.2, nfs-utils back to version 1.2.1
@@ -574,7 +679,11 @@ What's new:
 
 	Hopefully the next release will be 0.1
 
-=== October 22, 2010: Alt-F-0.1B5 released
+```
+
+## 0.1B5 (October 22, 2010)
+
+```text
 
 What's new:
 
@@ -594,7 +703,11 @@ What's new:
 	-simplified samba configuration web page (swat is still there)
 	-several improvements and bug fixes
 
-=== September 22, 2010: Alt-F-0.1B4 released
+```
+
+## 0.1B4 (September 22, 2010)
+
+```text
 
 What's new:
 
@@ -630,7 +743,11 @@ Known Issues:
 	 "lpstat -p" you see a  "Unable to get scanline 0/1" message,
 	 CANCEL THE PRINT JOB AND DON'T USE THAT PRINT CONFIGURATION.
 
-=== July 22, 2010: Alt-F-0.1B3 released
+```
+
+## 0.1B3 (July 22, 2010)
+
+```text
 
 -What's new:
 
@@ -699,7 +816,11 @@ Known Issues:
 	 middle of the disk unaltered. The solution is to re-partition the whole
 	 disk, loosing all it data.
 
-=== April 23 2010: Alt-F-0.1B2 released
+```
+
+## 0.1B2 (April 23 2010)
+
+```text
 
 What's new:
 
@@ -709,4 +830,7 @@ What's new:
 	 available (some of them were not even tested) 
 	-Fixed fun_plug 
 
-=== March 26, 2010: Alt-F-0.1B1 released
+```
+
+## 0.1B1 (March 26, 2010)
+
