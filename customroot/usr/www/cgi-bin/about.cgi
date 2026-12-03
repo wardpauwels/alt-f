@@ -21,6 +21,8 @@ cat<<-EOF
 	<p>Alt-F is a <a href="https://en.wikipedia.org/wiki/Free_software" target=_blank>free</a>
 	and open source alternative firmware for the D-Link DNS-320 (rev A and B),
 	DNS-320L, DNS-325 and DNR-322L NAS.</p>
+	<p>Alt-F 2.0 is maintained by Ward Pauwels on
+	<a href="https://github.com/wardpauwels/alt-f" target=_blank>GitHub</a>.</p>
 	<table>
 	<tr><td><strong>Model</strong></td><td>$board</td></tr>
 	<tr><td><strong>Firmware</strong></td><td>Alt-F $ver</td></tr>
@@ -36,7 +38,8 @@ cat<<-EOF
 	<a href="https://sourceforge.net/projects/alt-f/" target=_blank>Project site</a><br>
 	<a href="https://groups.google.com/g/alt-f" target=_blank>Support forum</a><br>
 	<a href="https://sourceforge.net/p/alt-f/wiki/" target=_blank>Wiki</a><br>
-	<a href="https://sourceforge.net/p/alt-f/code/" target=_blank>Source code</a>
+	<a href="https://github.com/wardpauwels/alt-f" target=_blank>Source code (GitHub)</a><br>
+	<a href="https://sourceforge.net/p/alt-f/code/" target=_blank>Source code (SourceForge, older releases)</a>
 	</fieldset>
 
 	<fieldset><legend>Copyright and License</legend>
