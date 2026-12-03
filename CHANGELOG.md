@@ -2,6 +2,12 @@
 
 ## 2.0RC4 (in development)
 
+### Recovery
+
+- `recovery/nand-ecc-2.0RC1/flash-kernel-initrd.sh` flashes only the
+  kernel and base image over SSH, each read back and compared, on a box
+  that runs 2.0RC2 or later.
+
 ### Fixes
 
 - **Firmware page: "Some processes are still running, stop them first."**
