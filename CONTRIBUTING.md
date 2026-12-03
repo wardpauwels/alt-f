@@ -27,6 +27,9 @@ Every pull request is one new version:
 | `semver:minor`  | new feature, compatible                     | 2.1.0              |
 | `semver:patch`  | bug fix, compatible                         | 2.0.1              |
 
+The label `changelog-only` is for correcting the changelog without a change to the
+project: it keeps the version and may change only `CHANGELOG.md`.
+
 The labels apply to a release line (no prerelease in the base). During a
 prerelease, a pull request moves `X.Y.Z-rc.N` to `X.Y.Z-rc.(N+1)`, and no
 label is needed. To cut the release, make the version `X.Y.Z` without the
