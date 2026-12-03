@@ -1,5 +1,22 @@
 # Alt-F changelog
 
+## 2.0RC2 (December 2026)
+
+### Fixes
+
+- **No flash on Kirkwood boxes (2.0RC1).** The kernel was built without
+  `CONFIG_MTD_NAND_ECC_SW_HAMMING`, which the Kirkwood NAND driver
+  (`orion_nand`) needs for its software ECC: the driver failed with -524,
+  so a flashed 2.0RC1 box had no flash partitions. It started from its base
+  image only ("UBI attach failed, minimum system loaded"), without its saved
+  settings (it took an address by DHCP), with the Marvell placeholder MAC
+  address instead of its own, and the Firmware page could not flash.
+  The option is on now.
+- **Recovery for a box running 2.0RC1:** `recovery/nand-ecc-2.0RC1` is a
+  kernel module for the 2.0RC1 kernel with the missing ECC code built in.
+  Loading it brings the flash back, so 2.0RC2 can be flashed from the
+  Firmware page without a serial console (see its README).
+
 ## 2.0RC1 (in development, December 2026)
 
 A new major version: Linux 6.12 LTS instead of 4.14, current versions of
