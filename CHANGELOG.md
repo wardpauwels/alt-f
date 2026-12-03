@@ -7,6 +7,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.11] - unreleased
+
+### Changed
+
+- `README.md`: the tested-boxes paragraph says Alt-F 2.0RC6 was reported to
+  work on the maintainer's local box (GitHub issue #21). The report does not
+  name the box model.
+
 ## [2.0.0-rc.10] - unreleased
 
 ### Changed
