@@ -98,7 +98,7 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   depend on another one creating it first.
 - GitHub Actions: the downloaded sources are cached again.
 
-## [2.0.0-rc.3] - December 2026
+## [2.0.0-rc.3] - 2026-12-03
 
 ### Fixed
 
@@ -111,7 +111,7 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   is now read after `mdadm --incremental`. Arrays with 1.x metadata were
   not affected.
 
-## [2.0.0-rc.2] - December 2026
+## [2.0.0-rc.2] - 2026-12-03
 
 ### Fixed
 
@@ -136,7 +136,7 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   squashfs, aufs), swap, and a restart after a panic. QEMU can't emulate
   this hardware, so such a gap would otherwise only show on a real box.
 
-## [2.0.0-rc.1] - December 2026
+## [2.0.0-rc.1] - 2026-12-02
 
 A new major version: Linux 6.12 LTS instead of 4.14, current versions of
 the security relevant packages, a new web interface, and only the Kirkwood
