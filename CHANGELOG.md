@@ -19,6 +19,16 @@
   again (SSH and Samba stayed off), and its error names the programs that
   still use the extra image.
 
+- **DDNS setup page:** a missing `fi` made `ddns_proc.cgi` fail.
+- **Extra image package lists** kept the `.lst` name when the build host
+  had no `rename` command.
+
+### Build
+
+- GitHub Actions: quick checks on every push; a full firmware build by
+  hand or on a `v*` tag, which creates a draft release (`scripts/ci`).
+- A clean tree builds bison before configuring the kernel.
+
 ## 2.0RC3 (December 2026)
 
 ### Fixes

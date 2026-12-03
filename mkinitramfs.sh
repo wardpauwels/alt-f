@@ -297,7 +297,8 @@ elif test "$TYPE" = "sqsplit"; then # as 'sqall' above but also create extra_ima
 ##	done >> root/etc/preinst.status
 	done >> extra_image/usr/lib/ipkg/status
 	cp extra_image/usr/lib/ipkg/status root/etc/preinst-sq.status
-	rename .lst .list extra_image/usr/lib/ipkg/info/*.lst
+	# (a plain loop: 'rename' syntax differs between distributions, or is missing)
+	for i in extra_image/usr/lib/ipkg/info/*.lst; do mv "$i" "${i%.lst}.list"; done
 	rm -f extra_image/usr/lib/ipkg/info/*~
 	
 # FIXME: to use flash, the package info needs to be stored in flash,
