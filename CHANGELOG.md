@@ -13,8 +13,9 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - README.INSTALL: a "Supported boxes" section at the top lists the boxes
   Alt-F 2.0 supports, and the DNS-321, DNS-323 and DNS-327L as not supported
-  (use Alt-F 1.0 on them). The install steps are unchanged; the file is laid
-  out with consistent headings.
+  (use Alt-F 1.0 on them), and asks for an issue on the GitHub repository if
+  you would like support for one of them. The install steps are unchanged;
+  the file uses Markdown headings.
 
 ## [2.0.0-rc.8] - unreleased
 
