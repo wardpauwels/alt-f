@@ -220,16 +220,19 @@ add_partition() {
 		res=$(mdadm --query --examine --export --test $PWD/$MDEV 2> /dev/null)
 		if test "$?" = 0 -a "${#res}" != 0; then
 			eval $res
-			if test -z "$MD_NAME"; then # version 0.9 doesnt have the MD_NAME attribute
-				MD_NAME=$(ls /sys/block/${MDEV:0:3}/$MDEV/holders/)
-				MD_NAME=${MD_NAME:2}
-			else
-				MD_NAME=${MD_NAME##*:} # remove host: part
-			fi
+			MD_NAME=${MD_NAME##*:} # remove host: part
 			echo "$SEQNUM: Adding $MDEV to md$MD_NAME with $MD_LEVEL "
 			mdadm --examine --scan --config=partitions > $MDADMC
 			echo "DEVICES /dev/sd*" >> $MDADMC
 			mdadm --incremental $PWD/$MDEV # --run don't cold start? make user aware of states?
+			# metadata 0.90 has no MD_NAME: the array is the partition's holder,
+			# which only exists once mdadm has added the partition to it (before
+			# 2.0 the md driver was built in and the name was known earlier)
+			if test -z "$MD_NAME"; then
+				MD_NAME=$(ls /sys/block/${MDEV:0:3}/$MDEV/holders/ 2> /dev/null)
+				MD_NAME=${MD_NAME#md}
+				echo "$SEQNUM: $MDEV is in md$MD_NAME"
+			fi
 			if test -e $PWD/md$MD_NAME -a -b $PWD/md$MD_NAME; then
 				if mdadm --query --detail $PWD/md$MD_NAME >& /dev/null; then # generate hotplug event 
 					(cd /dev && CALLER=hot-add-md$md$MD_NAME ACTION=add DEVTYPE=partition PWD=/dev MDEV=md$MD_NAME /usr/sbin/hot.sh)
