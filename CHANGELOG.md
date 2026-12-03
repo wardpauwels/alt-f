@@ -7,8 +7,10 @@
 - **Nearly every service started at boot.** When the executable bits lost
   with the source were restored, all init scripts got one, also those
   that Alt-F ships switched off (dnsmasq, a DNS and DHCP server, among
-  them). The original defaults are back. SSH (dropbear) is off by default
-  again: enable it in Services->Network.
+  them). The original defaults are back. The standalone dropbear service
+  is off by default again; SSH is still served through inetd. If your
+  saved settings don't have ssh enabled in inetd, enable dropbear (or
+  inetd's ssh) in Services->Network and save before upgrading.
 - **Settings saved by Alt-F 1.0** list the enabled services in an older
   format, which was ignored; they are enabled again when it is loaded.
   Settings saved by 2.0 keep the on/off state they were saved with.
