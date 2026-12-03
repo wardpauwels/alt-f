@@ -1,5 +1,5 @@
 # Build host of the Alt-F firmware: Debian 10 "buster", because the host tools
-# of buildroot 2019.02.8 don't compile with current compilers (README.BUILD.md).
+# of buildroot 2019.02.8 don't compile with current compilers (BUILD.md).
 FROM debian:buster-slim
 
 # buster is no longer on the regular mirrors, and its Release files have expired

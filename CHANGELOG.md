@@ -16,10 +16,11 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   (use Alt-F 1.0 on them), and asks for an issue on the GitHub repository if
   you would like support for one of them. The install steps are unchanged;
   the file uses Markdown headings.
-- README.INSTALL, README.BUILD, README.USE and docs/README are now Markdown
-  files (`.md`), with Markdown headings and code blocks instead of underlined
-  headings, and some wording fixes in README.USE. The references to them are
-  updated.
+- The install, build and use notes are now Markdown files: `INSTALL.md`,
+  `BUILD.md` and `USE.md` (were `README.INSTALL`, `README.BUILD` and
+  `README.USE`), and `docs/BUILDROOT.md` (was `docs/README`). They use Markdown
+  headings and code blocks instead of underlined headings, with some wording
+  fixes in USE.md. The references to them are updated.
 
 ## [2.0.0-rc.8] - unreleased
 
