@@ -66,7 +66,7 @@ jobs:
           key: toolchain-${{ hashFiles('mktc.sh', 'local/buildroot-2019.02.8.config', 'local/uclibc-1.0.31.config', 'scripts/ci/Dockerfile') }}
 
       - name: Toolchain
-        run: docker run --rm -v "$PWD:/work" altf-build bash scripts/ci/build.sh toolchain
+        run: docker run --rm -v "$PWD:/work" -v "$CA:$CA:ro" altf-build bash scripts/ci/build.sh toolchain
 
       - name: Save toolchain
         if: steps.tc.outputs.cache-hit != 'true'
@@ -76,7 +76,7 @@ jobs:
           key: ${{ steps.tc.outputs.cache-primary-key }}
 
       - name: Firmware
-        run: docker run --rm -v "$PWD:/work" altf-build bash scripts/ci/build.sh firmware
+        run: docker run --rm -v "$PWD:/work" -v "$CA:$CA:ro" altf-build bash scripts/ci/build.sh firmware
 
       # 'make dirs' leaves a dl/dl link to the container's /work/dl, broken here
       - name: Tidy sources
