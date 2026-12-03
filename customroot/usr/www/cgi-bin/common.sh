@@ -111,6 +111,20 @@ checkip() {
 
 gethname() {
 	local th
+	if checkmac "$1"; then
+		# a MAC address: use the host name from the DHCP leases, else resolve its IP from the ARP table
+		th=$(awk -v m="$1" 'tolower($2)==tolower(m) && $4!="*" {print $4; exit}' /tmp/dnsmasq.leases 2> /dev/null)
+		if test -n "$th"; then
+			echo $th
+			return 0
+		fi
+		th=$(awk -v m="$1" 'tolower($4)==tolower(m) {print $1; exit}' /proc/net/arp 2> /dev/null)
+		if test -z "$th"; then
+			echo $1
+			return 0
+		fi
+		set -- "$th"
+	fi
     if ! checkip "$1"; then
         echo $1
     elif ! th=$(awk '/^'$1'[[:space:]]+/{print $3; exit 1}' $CONF_HOSTS); then
