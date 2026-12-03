@@ -7,6 +7,16 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.12] - unreleased
+
+### Fixed
+
+- Status page, Remotely Mounted Filesystems: a host given as a MAC address
+  is shown by its hostname (from the DHCP leases, or resolved from the ARP
+  table), and the MAC address is shown only when neither matches.
+- `status.cgi`: the NFS list restored the field separator from an unset
+  variable; it now restores the saved value.
+
 ## [2.0.0-rc.11] - unreleased
 
 ### Changed
