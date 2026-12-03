@@ -7,6 +7,15 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.14] - unreleased
+
+### Fixed
+
+- Status page, Disks: a disk whose SMART health check passes but whose
+  SMART command fails (as USB bridges often do) is no longer shown in red.
+- Status page, Disks: when the disk does not report its power mode, the
+  Power Status column shows `unknown` instead of `--`.
+
 ## [2.0.0-rc.13] - unreleased
 
 ### Fixed
