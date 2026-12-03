@@ -16,7 +16,7 @@ etc/init.d/S20urandom etc/init.d/S99at etc/init.d/S13portmap etc/init.d/S40netwo
 sbin/fsck.ext4dev sbin/mkfs.ext4dev
 usr/bin/ntpdate
 var/spool var/log var/cache var/run var/pcmcia var/lib var/lock
-usr/doc usr/share/locale usr/swat/lang 
+usr/doc usr/share/locale usr/swat/lang
 lib/udev lib/firmware"
 
 echo configfs:
@@ -39,7 +39,7 @@ if test -z "$BR2_KERNEL_none"; then
 	# so TWO makes have to be done the first time!!! Isn't this already solved?
 
 	# the kernel modules in the base firmware
-# nfsv2 is not that commnn ./kernel/fs/nfs/nfsv2.ko "  
+# nfsv2 is not that commnn ./kernel/fs/nfs/nfsv2.ko "
 # cifs needs ./kernel/crypto/md4.ko ./kernel/crypto/md5.ko ./kernel/crypto/arc4.ko
 # ./kernel/fs/fat/fat.ko ./kernel/fs/fat/msdos.ko ./kernel/fs/fat/vfat.ko
 # 4.14.44, removed: (and ntfs-3g)
@@ -128,9 +128,9 @@ chmod 700 $1/etc/dropbear
 
 # 3-but some files in customroot might belong to packages not currently
 # configured, remove them in this case
-BR2_PACKAGES="BR2_PACKAGE_SMARTMONTOOLS BR2_PACKAGE_USBUTILS BR2_PACKAGE_AT BR2_PACKAGE_OPENSSL BR2_PACKAGE_MDADM BR2_PACKAGE_DNSMASQ BR2_PACKAGE_WGET BR2_PACKAGE_RSYNC BR2_PACKAGE_NTP BR2_PACKAGE_MSMTP BR2_PACKAGE_TRANSMISSION BR2_PACKAGE_USHARE BR2_PACKAGE_MEDIATOMB BR2_PACKAGE_FUPPES BR2_PACKAGE_MINIDLNA BR2_PACKAGE_MT_DAAPD BR2_PACKAGE_CUPS BR2_PACKAGE_SAMBA_DOC BR2_PACKAGE_NTFS_3G_NTFSPROGS BR2_PACKAGE_AVAHI BR2_PACKAGE_NETATALK BR2_PACKAGE_AUTOMATIC BR2_PACKAGE_FORKED_DAAPD BR2_PACKAGE_DBUS BR2_PACKAGE_ISCSITARGET BR2_PACKAGE_LVM2 BR2_PACKAGE_LVM2_DEVICE_MAPPER BR2_PACKAGE_CRYPTSETUP BR2_PACKAGE_STUNNEL BR2_PACKAGE_KERNEL_MODULES BR2_PACKAGE_LIGHTTPD
-BR2_PACKAGE_PHP BR2_PACKAGE_SICKBEARD BR2_PACKAGE_SABNZBD BR2_PACKAGE_COUCHPOTATO BR2_PACKAGE_COUCHPOTATO2 BR2_PACKAGE_NZBGET BR2_PACKAGE_NZBGETWEB BR2_PACKAGE_POLIPO BR2_PACKAGE_MPD BR2_PACKAGE_QUOTA_TOOLS BR2_PACKAGE_OPENVPN BR2_PACKAGE_AMULE BR2_PACKAGE_ARIA2 BR2_PACKAGE_NUTS BR2_PACKAGE_MYSQL BR2_PACKAGE_PPTPD BR2_PACKAGE_PYLOAD BR2_PACKAGE_SYNCTHING BR2_PACKAGE_LOGITECHMEDIASERVER BR2_PACKAGE_BTRFS_PROGS
-BR2_PACKAGE_HDDTEMP BR2_PACKAGE_SHELLINABOX BR2_PACKAGE_NETSNMP
+BR2_PACKAGES="BR2_PACKAGE_SMARTMONTOOLS BR2_PACKAGE_USBUTILS BR2_PACKAGE_AT BR2_PACKAGE_OPENSSL BR2_PACKAGE_MDADM BR2_PACKAGE_DNSMASQ BR2_PACKAGE_WGET BR2_PACKAGE_RSYNC BR2_PACKAGE_NTP BR2_PACKAGE_MSMTP BR2_PACKAGE_TRANSMISSION BR2_PACKAGE_MEDIATOMB BR2_PACKAGE_MINIDLNA BR2_PACKAGE_CUPS BR2_PACKAGE_SAMBA_DOC BR2_PACKAGE_NTFS_3G_NTFSPROGS BR2_PACKAGE_AVAHI BR2_PACKAGE_AUTOMATIC BR2_PACKAGE_FORKED_DAAPD BR2_PACKAGE_DBUS BR2_PACKAGE_ISCSITARGET BR2_PACKAGE_LVM2 BR2_PACKAGE_LVM2_DEVICE_MAPPER BR2_PACKAGE_CRYPTSETUP BR2_PACKAGE_STUNNEL BR2_PACKAGE_KERNEL_MODULES BR2_PACKAGE_LIGHTTPD
+BR2_PACKAGE_PHP BR2_PACKAGE_SICKBEARD BR2_PACKAGE_SABNZBD BR2_PACKAGE_NZBGET BR2_PACKAGE_NZBGETWEB BR2_PACKAGE_MPD BR2_PACKAGE_QUOTA_TOOLS BR2_PACKAGE_OPENVPN BR2_PACKAGE_AMULE BR2_PACKAGE_ARIA2 BR2_PACKAGE_NUTS BR2_PACKAGE_MYSQL BR2_PACKAGE_PYLOAD BR2_PACKAGE_SYNCTHING BR2_PACKAGE_LOGITECHMEDIASERVER BR2_PACKAGE_BTRFS_PROGS
+BR2_PACKAGE_HDDTEMP BR2_PACKAGE_NETSNMP
 BR2_PACKAGE_INADYN_MT BR2_PACKAGE_TWONKY BR2_PACKAGE_IPTABLES BR2_PACKAGE_VSFTPD BR2_PACKAGE_NFS_UTILS BR2_PACKAGE_WSDD2 BR2_PACKAGE_MINIUPNPC BR2_PACKAGE_LIBTIRPC
 BR2_PACKAGE_RPCBIND
 "
@@ -157,11 +157,8 @@ BR2_PACKAGE_WSDD2="etc/init.d/S60wsdd2"
 
 BR2_PACKAGE_TRANSMISSION="etc/transmission etc/init.d/S81transmission usr/www/cgi-bin/transmission.cgi usr/www/cgi-bin/transmission_proc.cgi usr/www/transmission_hlp.html"
 BR2_PACKAGE_AUTOMATIC="etc/init.d/S82automatic etc/automatic.conf usr/www/cgi-bin/automatic.cgi usr/www/cgi-bin/automatic_proc.cgi usr/www/automatic_hlp.html"
-BR2_PACKAGE_USHARE="etc/init.d/S80ushare etc/ushare.conf usr/www/cgi-bin/ushare.cgi usr/www/cgi-bin/ushare_proc.cgi usr/www/ushare_hlp.html"
 BR2_PACKAGE_MEDIATOMB="etc/init.d/S80mediatomb usr/www/cgi-bin/mediatomb.cgi usr/www/cgi-bin/mediatomb_proc.cgi usr/www/mediatomb_hlp.html"
-BR2_PACKAGE_FUPPES="etc/fuppes etc/init.d/S80fuppes usr/www/cgi-bin/fuppes.cgi usr/www/cgi-bin/fuppes_proc.cgi usr/www/fuppes_hlp.html"
 BR2_PACKAGE_MINIDLNA="etc/minidlna.conf etc/init.d/S80minidlna usr/www/cgi-bin/minidlna.cgi usr/www/cgi-bin/minidlna_proc.cgi usr/www/minidlna_hlp.html"
-BR2_PACKAGE_MT_DAAPD="etc/mt-daapd.conf etc/mt-daapd.playlist etc/init.d/S80mt_daapd usr/www/cgi-bin/mt_daapd.cgi usr/www/cgi-bin/mt_daapd_proc.cgi usr/www/mt_daapd_hlp.html"
 BR2_PACKAGE_FORKED_DAAPD="etc/forked-daapd.conf etc/init.d/S80forked_daapd usr/www/cgi-bin/forked_daapd.cgi usr/www/cgi-bin/forked_daapd_proc.cgi usr/www/forked_daapd_hlp.html"
 BR2_PACKAGE_MPD="etc/mpd.conf etc/init.d/S81mpd"
 BR2_PACKAGE_TWONKY="etc/init.d/S80twonky usr/www/cgi-bin/twonky.cgi"
@@ -173,9 +170,7 @@ BR2_PACKAGE_SAMBA_DOC="usr/swat/help/welcome.html"
 BR2_PACKAGE_NTFS_3G_NTFSPROGS="usr/sbin/fsck.ntfs usr/sbin/fsck.ntfs-3g usr/sbin/mkfs.ntfs"
 
 BR2_PACKAGE_DBUS="etc/init.d/S20dbus"
-BR2_PACKAGE_POLIPO="etc/init.d/S45polipo"
 BR2_PACKAGE_AVAHI="etc/avahi etc/init.d/S50avahi_daemon"
-BR2_PACKAGE_NETATALK="etc/init.d/S51netatalk etc/afp.conf usr/www/cgi-bin/netatalk.cgi usr/www/cgi-bin/netatalk_proc.cgi"
 BR2_PACKAGE_OPENSSH_RM="etc/init.d/S62opensshd usr/www/cgi-bin/sshd.cgi usr/www/cgi-bin/sshd_proc.cgi usr/www/cgi-bin/opensshd.cgi"
 BR2_PACKAGE_NETSNMP="etc/init.d/S70snmpd etc/snmp/snmpd.conf"
 BR2_PACKAGE_IPTABLES="etc/init.d/S39iptables"
@@ -186,7 +181,6 @@ BR2_PACKAGE_LVM2="etc/init.d/S14lvm usr/www/cgi-bin/Disk_lvm.men usr/www/cgi-bin
 BR2_PACKAGE_CRYPTSETUP="etc/init.d/S15cryptsetup usr/www/cryptsetup_hlp.html usr/www/cgi-bin/Disk_cryptsetup.men usr/www/cgi-bin/cryptsetup.cgi usr/www/cgi-bin/cryptsetup_proc.cgi"
 BR2_PACKAGE_STUNNEL="etc/stunnel etc/init.d/S41stunnel usr/www/cgi-bin/stunnel.cgi"
 BR2_PACKAGE_OPENVPN="etc/openvpn etc/init.d/S41openvpn"
-BR2_PACKAGE_PPTPD="etc/init.d/S41pptpd"
 BR2_PACKAGE_QUOTA_TOOLS="etc/init.d/S19quota usr/sbin/warnquota.sh usr/www/cgi-bin/quota.cgi usr/www/cgi-bin/quota_proc.cgi usr/www/cgi-bin/Disk_quotas.men"
 BR2_PACKAGE_KERNEL_MODULES="etc/init.d/S13modload"
 BR2_PACKAGE_BTRFS_PROGS="etc/init.d/S16btrfs"
@@ -200,8 +194,6 @@ BR2_PACKAGE_MYSQL="etc/init.d/S44mysqld usr/www/cgi-bin/mysqld.cgi usr/www/cgi-b
 
 BR2_PACKAGE_SICKBEARD="etc/sickbeard etc/init.d/S81sickbeard usr/www/cgi-bin/sickbeard.cgi usr/www/cgi-bin/sickbeard_proc.cgi"
 BR2_PACKAGE_SABNZBD="etc/sabnzbd etc/init.d/S81sabnzbd usr/www/cgi-bin/sabnzbd.cgi usr/www/cgi-bin/sabnzbd_proc.cgi"
-BR2_PACKAGE_COUCHPOTATO="etc/couchpotato.conf etc/init.d/S81couchpotato usr/www/cgi-bin/couchpotato.cgi usr/www/cgi-bin/couchpotato_proc.cgi"
-BR2_PACKAGE_COUCHPOTATO2="etc/couchpotato2.conf etc/init.d/S81couchpotato2 usr/www/cgi-bin/couchpotato2.cgi usr/www/cgi-bin/couchpotato2_proc.cgi"
 BR2_PACKAGE_NZBGET="etc/nzbget.conf etc/nzbget-pp.conf usr/bin/nzbget-pp.sh etc/init.d/S81nzbget usr/www/cgi-bin/nzbget.cgi usr/www/cgi-bin/nzbget_proc.cgi" 
 BR2_PACKAGE_NZBGETWEB="etc/nzbget-example.conf etc/nzbget-pp-example.conf"
 BR2_PACKAGE_AMULE="etc/init.d/S81amule usr/www/cgi-bin/amule.cgi usr/www/cgi-bin/amule_proc.cgi"
@@ -209,7 +201,6 @@ BR2_PACKAGE_ARIA2="etc/aria2 etc/init.d/S81aria2 usr/www/cgi-bin/aria2.cgi usr/w
 BR2_PACKAGE_PYLOAD="etc/pyload etc/init.d/S81pyload usr/www/cgi-bin/pyload.cgi usr/www/cgi-bin/pyload_proc.cgi"
 BR2_PACKAGE_SYNCTHING="etc/init.d/S81syncthing usr/www/cgi-bin/syncthing.cgi"
 BR2_PACKAGE_LOGITECHMEDIASERVER="etc/init.d/S81lms usr/www/cgi-bin/lms.cgi usr/lib/lms/convert.conf usr/lib/lms/convert.conf-orig usr/lib/lms"
-BR2_PACKAGE_SHELLINABOX="etc/init.d/S65shellinabox etc/shellinabox.conf usr/www/cgi-bin/shellinabox.cgi usr/www/cgi-bin/shellinabox_proc.cgi"
 
 BR2_PACKAGE_HDDTEMP="etc/init.d/S20hddtemp"
 BR2_PACKAGE_MINIUPNPC="usr/bin/upnpcc"
