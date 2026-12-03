@@ -235,8 +235,14 @@ if test $num != ${#prod[*]} -o $num != ${#cust[*]} -o $num != ${#cust[*]} \
 fi
 
 # create initramfs uboot image
+# The stock U-Boot copies the initramfs to this load address before starting
+# the kernel. The 6.12 kernel uses memory up to about 0x950000, so at the old
+# 0x800000 the kernel finds the initramfs in its own memory, drops it, panics
+# and the box restarts in a loop (seen with ShareOS on a DNS-320 rev A).
+# U-Boot reads the initramfs partition (3 MB) to 0xf00000, so 0x1200000 is
+# right above that: the copy never overlaps its source or the kernel.
 mkimage -A arm -O linux -T ramdisk -C none \
-	-e 0x00800000 -a 0x00800000 \
+	-e 0x01200000 -a 0x01200000 \
 	-n "Alt-F-${VER}, initrd" -d ${DESTD}/$rootfs \
 	${DESTD}/urootfs
 check $? "initramfs mkimage"

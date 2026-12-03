@@ -69,6 +69,10 @@ started per page (6052 → 2641) and 41% less time (51.6 → 30.5 s).
 
 ### Fixes
 
+- Boot: the base image (initramfs) is now loaded at 0x1200000 instead of
+  0x800000. The stock U-Boot copies it to that address, which lies inside the
+  memory the 6.12 kernel uses; the kernel would drop it and the box restart
+  in a loop (ShareOS saw this on a DNS-320 rev A).
 - Folder permissions page (`perms.cgi`) opened without a folder, or with a
   relative one, never finished and kept using CPU until a reboot.
 
