@@ -1,5 +1,15 @@
 # Alt-F changelog
 
+## 2.0RC6 (in development)
+
+### Removed services
+
+- Removed deprecated, insecure or unmaintained services: pptpd (PPTP is
+  broken; use OpenVPN), polipo, CouchPotato (both instances), uShare,
+  fuppes, mt-daapd (use forked-daapd), shellinabox (use SSH) and netatalk
+  (Apple is removing AFP). Their settings pages are gone. Saved settings
+  that enable them have no effect after the upgrade.
+
 ## 2.0RC5 (in development)
 
 ### Fixes
