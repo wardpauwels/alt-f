@@ -2,6 +2,17 @@
 
 ## 2.0RC4 (in development)
 
+### Boot services
+
+- **Nearly every service started at boot.** When the executable bits lost
+  with the source were restored, all init scripts got one, also those
+  that Alt-F ships switched off (dnsmasq, a DNS and DHCP server, among
+  them). The original defaults are back. SSH (dropbear) is off by default
+  again: enable it in Services->Network.
+- **Settings saved by Alt-F 1.0** list the enabled services in an older
+  format, which was ignored; they are enabled again when it is loaded.
+  Settings saved by 2.0 keep the on/off state they were saved with.
+
 ### Recovery
 
 - `recovery/nand-ecc-2.0RC1/flash-kernel-initrd.sh` flashes only the

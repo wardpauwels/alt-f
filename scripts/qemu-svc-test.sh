@@ -110,6 +110,8 @@ ftp_rw() {
 rsync_list() { RSYNC_PASSWORD="$PW" $T rsync --port=8873 rsync://root@$H/ 2>&1 | grep -qv 'error'; }
 
 t_services() {
+	# these services are off by default
+	guest 'for s in dropbear vsftpd rsyncd; do rc$s status > /dev/null || rc$s start; done' > /dev/null
 	check "ssh: root login (dropbear)" ssh_cmd
 	check "sftp: upload + download" sftp_put
 	check "smb: list shares (SMB3)" smb_list
