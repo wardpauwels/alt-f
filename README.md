@@ -1,4 +1,162 @@
-# How to Use Alt-F
+# Alt-F 2.0
+
+Alt-F is a firmware for D-Link network storage boxes (the DNS-320, DNS-320L,
+DNS-325 and DNR-322L). This file covers installing, upgrading, using and
+building it.
+
+## Contents
+
+- [Supported boxes](#supported-boxes)
+- [Install](#install)
+  - [Diagnosing installation problems](#diagnosing-installation-problems)
+- [Upgrade](#upgrade)
+- [Use](#use)
+  - [Finding the box IP](#finding-the-box-ip)
+  - [First time setup](#first-time-setup)
+  - [Alt-F packages](#alt-f-packages)
+  - [Disk details](#disk-details)
+  - [RAID](#raid)
+  - [Special folders](#special-folders)
+  - [Printers](#printers)
+  - [Disk spindown](#disk-spindown)
+  - [Front button](#front-button)
+  - [Back button](#back-button)
+- [Build](#build)
+  - [Host](#host)
+  - [Source](#source)
+  - [Build steps](#build-steps)
+  - [Testing](#testing)
+
+## Supported boxes
+
+Alt-F 2.0 is built for:
+
+* DNS-320 rev-A and rev-B
+* DNS-320L
+* DNS-325
+* DNR-322L
+
+**Not supported in Alt-F 2.0:**
+
+* DNS-321
+* DNS-323
+* DNS-327L
+
+Those three boxes are no longer supported. Use Alt-F 1.0 on them.
+Do not flash Alt-F 2.0 on an unsupported box.
+
+If you would like support for one of these boxes, open an issue on the
+project's GitHub repository (`github.com/wardpauwels/alt-f`).
+
+Alt-F 2.0RC1 has so far been tested in an emulator (see `docs/TEST-REPORT.md`),
+not yet on every box. Earlier releases were tested on a DNS-325-rev-A1 and a
+DNS-320L-rev-A1, and reported to work on the DNS-325-rev-A2, DNS-320L-rev-A3
+and DNS-320-rev-A1/A2/B1/B2.
+
+> **OF COURSE THIS IS DANGEROUS, AND CAN TURN YOUR BOX INTO AN EXPENSIVE BLACK
+> BRICK IN YOUR DESKTOP. YOU HAVE BEEN WARNED.**
+
+## Install
+
+To use Alt-F you have to flash it using the same method used to upgrade the
+vendor's firmware. This method replaces the D-Link firmware and probably will
+void the box warranty.
+
+1. Reboot the box before starting any upgrade.
+
+2. Uninstall ffp if you have it installed. Renaming the `ffp` folder to
+   `ffp-orig` is enough. You can install ffp later using the Alt-F
+   "ffp Package Manager" and recover configuration files from `ffp-orig`.
+
+   When Alt-F starts, if an ffp directory is found in the root directory of
+   any filesystem, its init script will be executed. Disable all ffp init
+   scripts you don't need, and keep only the services Alt-F doesn't have.
+
+3. Look at the label on the bottom of the box to find its hardware revision,
+   then pick the matching Alt-F-2.0RC1 `.bin` file and flash it with the normal
+   firmware upgrade method.
+
+   Example: `Alt-F-2.0RC1-DNS-320-rev-Ax.bin` is for a DNS-320 rev-A1 or rev-A2,
+   but **not** for a DNS-320-rev-B1.
+
+   Don't flash firmware if your box is not on the supported list above.
+
+   The Alt-F firmware upgrade web page can flash the vendor's firmware, so you
+   can always "downgrade".
+
+4. After the reboot, clear your browser cache, as stale cache often causes
+   problems. Use a current browser (Firefox, Chrome, Edge or Safari).
+
+### Diagnosing installation problems
+
+#### 0. Blue power LED blinking slowly, disk LEDs blinking randomly
+
+This means fsck is checking your disk filesystems. It happens when the box
+was not cleanly shut down, which is what the vendor's firmware does.
+
+Your data is not available until the check finishes. The blue power LED
+stops blinking and stays on steadily when it's done. The check can take a
+long time, depending on disk size and usage: checking an 88% full 230 GB
+disk takes about 12 minutes.
+
+On power-off or reboot, Alt-F unmounts the disks properly, so the check
+won't run again at later reboots.
+
+#### 1. Power LED not blinking, and no access to the Alt-F web home page
+
+Before pulling the power cord, check whether Alt-F is running: press and
+**keep** pressing the power button.
+
+If Alt-F is running, after three seconds the right orange LED starts
+flashing. Three seconds later the left orange LED starts flashing. After
+three more seconds the LEDs stop blinking and you can release the button.
+
+This means Alt-F is running, but you can't communicate with it. There is a
+network problem; see item 2 below.
+
+To reboot, release the power button while the right LED is flashing. To
+power off, release it while the left LED is flashing.
+
+If neither works, pull the power cord and restart the box. It will boot
+back into the vendor's software.
+
+#### 2. Network problems
+
+Network problems are the most common cause of trouble.
+
+If your box uses DHCP, give it a static IP instead, using the vendor's web
+page. Alt-F will use that IP. With DHCP, the current IP may already be in
+use by another computer, or the router may ignore traffic from a device
+whose IP it didn't assign.
+
+You can also try to ping, telnet, ssh or ftp to the box, and post the
+results.
+
+## Upgrade
+
+1. If you still use the "on top" or "reloaded" method (now discontinued),
+   flash Alt-F, then after rebooting delete the `alt-f` folder (NOT the
+   `Alt-F` folder; note the case) and the `fun_plug` script.
+
+2. Reboot the box before starting any upgrade.
+
+3. Save your current settings to a desktop computer: **System → Settings**,
+   "Computer Disk" section, "Save current settings to file", then Download.
+
+4. Look at the label on the bottom of the box to find its hardware revision,
+   then pick the matching Alt-F-2.0RC1 `.bin` file and flash it with the normal
+   firmware upgrade method.
+
+   Example: `Alt-F-2.0RC1-DNS-320-rev-Ax.bin` is for a DNS-320 rev-A1 or rev-A2,
+   but **not** for a DNS-320-rev-B1.
+
+   Don't flash firmware if your box is not on the supported list above.
+
+5. Update all disk-installable packages: **Packages → Alt-F**, UpdatePackageList,
+   then UpdateAll. Stop all services first: **System → Utilities**, Services
+   section, StopAll.
+
+## Use
 
 To use Alt-F you can use its administering web pages, directing a web browser
 to the box default IP.
@@ -12,12 +170,12 @@ With the web pages you can do most of the administrative tasks. One of the
 most likely causes for failures in the web pages is spaces in file names and
 browser caching. Please send a report and a patch.
 
-## Online help
+### Online help
 
 Some web pages have online help, accessed through the (?) icon near the page
 title. Please use it!
 
-## Finding the box IP
+### Finding the box IP
 
 When booting, and to assign itself an IP, Alt-F first tries to use an IP
 supplied through the kernel command line. If none is supplied, it tries its
@@ -55,7 +213,7 @@ In the worst case the box IP will be 192.168.1.240, but this is very unlikely.
 For a server, the easiest and recommended approach is to set a fixed IP in
 the vendor's firmware first. Alt-F will then use that IP.
 
-## First time setup
+### First time setup
 
 After getting the box IP and opening it in a browser, you will see the Alt-F
 status page. To reach any other page you have to set up and confirm an
@@ -104,7 +262,7 @@ dropbear/ssh on each reboot, and your ssh client will complain.
 After you save the settings, Alt-F uses them on the next reboot. If you set a
 new IP on the Host page, write it down.
 
-## Alt-F packages
+### Alt-F packages
 
 Install extra software packages to disk with the Package -> Alt-F menu. You
 choose a filesystem where a folder named `Alt-F` is created, and all installed
@@ -118,7 +276,7 @@ menus. Their entries appear under Services -> User, Services -> Network or
 Services -> System. Some packages also add menu entries elsewhere, for example
 Disk -> LVM or Disk -> Encryption.
 
-## Disk details
+### Disk details
 
 When a new disk is detected, internal or USB, at boot or by hot-plugging,
 Alt-F first checks and, if necessary, fixes all its filesystems, either because
@@ -148,7 +306,7 @@ You can set a filesystem label on the Disk -> Filesystem web page. This doesn't
 work for NTFS, unless you install the ntfsprogs package first. Ext2/3/4, VFAT,
 NTFS and ISO9660 filesystems are recognized.
 
-## RAID
+### RAID
 
 RAID-0, 1 and 5 (using an external USB disk) and linear RAID (JBD) are
 recognized, assembled and mounted when a disk is inserted or detected.
@@ -165,7 +323,7 @@ Because arrays are added and mounted incrementally as soon as possible, they
 must have an active "intent bitmap". Otherwise a rsync happens when the second
 (RAID-1) or third (RAID-5) device is inserted. This is work in progress.
 
-## Special folders
+### Special folders
 
 When mounting filesystems, Alt-F looks for a directory called `ffp` in the
 filesystem root. If it finds one, it creates a link to it at the root, `/`.
@@ -181,19 +339,19 @@ executables, are used instead.
 **Mostly, don't change or add anything in that directory**, or the box might
 crash.
 
-## Printers
+### Printers
 
 USB-attached printers are recognized too. A rudimentary lpd spooler is used for
 them, and they can also be used with samba.
 
-## Disk spindown
+### Disk spindown
 
 Disks can be set to sleep after a set time of inactivity on the
 Disk -> Utilities web page. When a disk spins down, its orange LED flashes
 slowly. If both disks are on standby, the box power LED turns off. The network
 LED can't easily be controlled, so it stays on.
 
-## Front button
+### Front button
 
 Keep the front button pressed for more than 3 seconds. The right LED starts
 flashing. If you release the button while it flashes, an orderly reboot is done.
@@ -206,7 +364,7 @@ Reboot and power-down cleanly stop all processes, unmount the filesystems and
 stop the RAID devices. Internal or external disks can be hot-removed after
 being "ejected" with the `eject` command or on the "Disk utils" web page.
 
-## Back button
+### Back button
 
 The back button has three functions:
 
@@ -217,3 +375,84 @@ The back button has three functions:
   the box does a controlled reboot.
 
 Read the AboutButtonsAndLeds wiki.
+
+## Build
+
+### Host
+
+The build uses buildroot 2019.02.8, whose host tools don't compile with
+current compilers (gcc 14). Build inside a Debian 10 "buster" system, for
+example a chroot on a current Debian or a WSL2 Debian on Windows:
+
+```sh
+debootstrap buster /srv/buster http://archive.debian.org/debian
+mount --bind /proc /srv/buster/proc; mount --bind /sys /srv/buster/sys
+mount --rbind /dev /srv/buster/dev
+chroot /srv/buster
+```
+
+Install the usual build tools in it (build-essential, bison, flex, gawk,
+texinfo, gettext, python, unzip, bc, cpio, rsync, wget, git, squashfs-tools,
+mtd-utils, u-boot-tools) and build as a normal user, not root.
+`mkinitramfs.sh` uses sudo, so give that user sudo rights.
+
+### Source
+
+```sh
+git clone <this repository> alt-f
+cd alt-f
+```
+
+Git keeps the executable bits and the symlinks; copying the tree through a
+Windows filesystem loses them.
+
+### Build steps
+
+```sh
+rm -f .config
+. exports dns325          # 'exports' must be sourced, not executed
+./mktc.sh                 # once: the cross toolchain (gcc 7.4, uClibc-ng 1.0.44)
+make > build.log 2>&1     # packages, kernel and root filesystem
+./mkinitramfs.sh          # base and extra root filesystem images
+./mkfw.sh                 # the firmware files
+```
+
+`dns325` builds the firmware for all the supported boxes: DNS-320 rev A
+and B, DNS-320L, DNS-325 and DNR-322L.
+
+> **Don't run two builds at the same time.** A kernel and a full build in
+> parallel can run out of memory.
+
+When finished, `build/binaries/dns325/` holds:
+
+| File                        | Contents                              |
+|-----------------------------|---------------------------------------|
+| `Alt-F-<version>-<box>.bin` | the firmware files to flash, with `.sha1` files |
+| `zImage`, `*.dtb`           | the kernel and device trees           |
+| `rootfs.arm.*`              | the root filesystem images            |
+
+The kernel is built from `build/project_build_arm/dns325/linux-6.12.120`,
+configured from `local/dns325/linux-6.12.120.config`. After changing that
+file in an existing build tree, also change the tree's `.config` (or delete
+it), then run `make linux26`.
+
+### Testing
+
+There is no emulator for the boxes' Kirkwood chip, so the firmware is
+tested on QEMU's ARM `versatilepb` board, with a kernel built from the
+same 6.12 tree and config plus that board's drivers:
+
+```sh
+scripts/qemu-boot-test.sh image|start|stop|cmd "..."
+scripts/qemu-svc-test.sh [web pages services ...]
+```
+
+`qemu-boot-test.sh` boots the real root filesystem images (and an emulated
+settings flash). `qemu-svc-test.sh` tests the web interface, every page,
+ssh/sftp, Samba, ftp over TLS and rsync from the host. Both are run as
+root on the build host; see the top of each script.
+
+`scripts/webtest-wsl.sh` runs only the web interface under qemu-user, which
+is quicker for web page work.
+
+Results of the last full test: [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
