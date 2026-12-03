@@ -532,7 +532,7 @@ remotely_mounted_filesystems_st() {
 			host=$(gethname "$host")
 			echo "<tr><td>$host</td><td>$dir</td><td>nfs</td></tr>"
 		done
-		IFS="$OIFS"
+		IFS="$IOIFS"
 	fi
 	echo "</table></fieldset>"
 }

@@ -6,7 +6,7 @@
 
 NTFS_3G_VERSION:=2026.7.7
 NTFS_3G_SOURCE:=ntfs-3g_ntfsprogs-$(NTFS_3G_VERSION).tgz
-NTFS_3G_SITE:=https://tuxera.com/opensource
+NTFS_3G_SITE:=https://sources.buildroot.net/ntfs-3g
 
 NTFS_3G_LIBTOOL_PATCH = NO
 NTFS_3G_CONF_OPT = --libdir=/usr/lib --disable-ldconfig --disable-mtab --program-prefix=""
