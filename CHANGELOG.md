@@ -7,6 +7,11 @@
 - `/etc/network/interfaces` was rewritten at every boot, so it was always
   listed as changed since the last settings save.
 
+### Build
+
+- `busybox` is downloaded from the buildroot mirror; busybox.net timed out
+  from GitHub's build machines.
+
 ## 2.0RC4 (in development)
 
 ### Boot services

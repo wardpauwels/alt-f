@@ -16,7 +16,8 @@ BUSYBOX_VERSION=1.38.0
 #"))
 BUSYBOX_DIR:=$(BUILD_DIR)/busybox-$(BUSYBOX_VERSION)
 BUSYBOX_SOURCE:=busybox-$(BUSYBOX_VERSION).tar.bz2
-BUSYBOX_SITE:=http://www.busybox.net/downloads
+# buildroot's copy: busybox.net has timed out from GitHub's build machines
+BUSYBOX_SITE:=https://sources.buildroot.net/busybox
 endif
 
 BUSYBOX_UNZIP=$(BZCAT)
