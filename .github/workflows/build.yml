@@ -1,9 +1,11 @@
-# Full firmware build. Takes hours from scratch, so it only runs:
+# Full firmware build. Takes hours from scratch, so it runs:
+#  - on every pull request (required to merge into main): a build check;
 #  - by hand (Actions > Firmware > Run workflow): the files become an artifact;
 #  - on a version tag (v2.0RC3): the files become a draft release.
 name: Firmware
 
 on:
+  pull_request:
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -13,6 +15,8 @@ permissions:
 
 concurrency:
   group: firmware-${{ github.ref }}
+  # a new push to a PR replaces the build that is still running for it
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
