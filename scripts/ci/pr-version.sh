@@ -11,6 +11,8 @@
 #    semver:major, semver:minor or semver:patch (exactly one label);
 #  - during a prerelease (X.Y.Z-rc.N) a PR moves to X.Y.Z-rc.(N+1); cutting
 #    the release is a PR whose version is X.Y.Z without the prerelease.
+#  - a changelog-only PR (label changelog-only) corrects the newest section
+#    without a new version, and changes only CHANGELOG.md;
 #  - a base without a semver version (the changelog from before this check)
 #    only has to pass the checks on the head.
 
@@ -51,10 +53,17 @@ added=$(git diff --numstat "$BASE...$HEAD" -- CHANGELOG.md | cut -f1)
 
 # the version bump
 base_ver=$(git show "$BASE:CHANGELOG.md" 2> /dev/null | bash scripts/ci/version.sh)
+changelog_only=
+case " $LABELS " in *" changelog-only "*) changelog_only=1 ;; esac
 if ! parse "$base_ver"; then
 	echo "base version '$base_ver' is not semver: bump not checked"
+elif [ -n "$changelog_only" ]; then
+	# a correction of the changelog, with no change to the project
+	[ "$head_ver" = "$base_ver" ] || fail "a changelog-only PR keeps the version $base_ver, not $head_ver"
+	changed=$(git diff --name-only "$BASE...$HEAD")
+	[ "$changed" = "CHANGELOG.md" ] || fail "a changelog-only PR may change only CHANGELOG.md; it also changes: $(printf '%s' "$changed" | tr '\n' ' ')"
 elif [ "$head_ver" = "$base_ver" ]; then
-	fail "the version is still $base_ver; this PR must add a new version"
+	fail "the version is still $base_ver; this PR must add a new version (or use the changelog-only label)"
 else
 	parse "$base_ver"; bMA=$MA bMI=$MI bPA=$PA bPRE=$PRE
 	parse "$head_ver"; hMA=$MA hMI=$MI hPA=$PA hPRE=$PRE

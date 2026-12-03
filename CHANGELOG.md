@@ -7,6 +7,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.7] - unreleased
+
+### Changed
+
+- The PR check accepts a `changelog-only` label for corrections to the
+  changelog that keep the version.
+
 ## [2.0.0-rc.6] - unreleased
 
 ### Removed
