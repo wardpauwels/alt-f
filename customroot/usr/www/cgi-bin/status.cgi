@@ -252,12 +252,16 @@ disks_st() {
 	for i in /dev/sd?; do
 		dsk=$(basename $i)
 
-		temp="--"; fam=""; mod="None"; tcap=""; pstatus="--"; health_st="--"
+		temp="--"; fam=""; mod="None"; tcap=""; pstatus="unknown"; health_st="--"
 		disk_details $dsk
 
 		smartctl -n standby -iAH $i >& /tmp/smt_$dsk
+		st=$?
+		# bit 2 (4) alone means a SMART command failed, typically a USB
+		# bridge that does not pass SMART through; it is not a disk fault
+		st=$((st & ~4))
 
-		eval $(awk -v st=$? '
+		eval $(awk -v st=$st '
 			/^194/ { printf "temp=\"%d\";", $10}
 			/not support SMART|Device is in/ {
 				print "health_st=\"--\";"
