@@ -31,6 +31,7 @@ flash_error() {
 	echo "none" > /tmp/sys/power_led/trigger
 	echo "<strong><span class=\"error\">Failed</span></strong></p><p>You can repeat the fw download and firmware upgrade using HTTP<br>
 	after stopping all running processes (System->Utilities->Services, StopAll)<br>or \"TryIt\" another firmware, but <strong>don't reboot or poweroff the box until success</strong><br> or you will need to buy and solder a serial cable into the box to make it work again.</p><pre>$1</pre></body></html>"
+	if test -n "$plink_off"; then mount -i -t aufs -o remount,plink / >& /dev/null; fi
 	rcsysctrl start >& /dev/null
 	# the services were stopped for flashing: start them again
 	if test -n "$services_stopped"; then rcall start >& /dev/null; fi
@@ -180,6 +181,10 @@ elif test "$flash" = "FlashIt"; then
 		# if UBI is in use, stop using it to free the mtd device for flashing
 		if mount -t ubifs | grep -q /rootmnt/ubiimage; then
 			if aufs.sh -l | grep -q /rootmnt/ubiimage; then
+				# aufs holds a pseudo-link for each hard linked file copied up from
+				# the extra image (update_ca.sh makes one), which keeps the image
+				# busy with nothing using it: drop them
+				mount -i -t aufs -o remount,noplink / && plink_off=1
 				if ! mount -t aufs -o remount,del=/rootmnt/ubiimage /; then
 					flash_error "Some processes still use the extra image: $(ubi_users)"
 				fi

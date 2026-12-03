@@ -6,6 +6,11 @@
 
 - `/etc/network/interfaces` was rewritten at every boot, so it was always
   listed as changed since the last settings save.
+- The Firmware page could fail with "mounting aufs on / failed: Device or
+  resource busy" even with all services stopped: the CA certificate update
+  leaves an aufs pseudo-link that keeps the extra image busy. To upgrade
+  from an earlier 2.0 release, first run
+  `mount -i -t aufs -o remount,noplink /` as root.
 
 ## 2.0RC4 (in development)
 
