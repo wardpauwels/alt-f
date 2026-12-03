@@ -15,6 +15,10 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   end, as "Buildroot changelog (2009)") and removed.
 - `INSTALL.md`, `USE.md` and `BUILD.md` are merged into `README.md`, with a
   contents menu and a heading for each section. The three files are removed.
+- The copyright notices in `LICENSE` (and the copy on the box) name Ward
+  Pauwels and the GitHub repository, `github.com/wardpauwels/alt-f`.
+- The About page links to the GitHub repository and says Alt-F 2.0 is
+  maintained by Ward Pauwels there.
 
 ## [2.0.0-rc.9] - unreleased
 
