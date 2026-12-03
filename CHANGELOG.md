@@ -7,10 +7,11 @@
 - `/etc/network/interfaces` was rewritten at every boot, so it was always
   listed as changed since the last settings save.
 - The Firmware page could fail with "mounting aufs on / failed: Device or
-  resource busy" even with all services stopped: the CA certificate update
-  leaves an aufs pseudo-link that keeps the extra image busy. To upgrade
-  from an earlier 2.0 release, first run
-  `mount -i -t aufs -o remount,noplink /` as root.
+  resource busy" even with all services stopped. The extra image was kept
+  busy by the CA certificate update (an aufs pseudo-link), by mounted NTFS
+  disks, and by FTP sessions, which inetd kept restarting. The page now
+  releases these; NTFS disks stay unmounted until the reboot. Upgrading
+  from an earlier 2.0 release still needs this done by hand.
 
 ## 2.0RC4 (in development)
 

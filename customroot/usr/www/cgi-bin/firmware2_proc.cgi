@@ -53,6 +53,28 @@ ubi_users() {
 	done | sort -u | tr '\n' ' '
 }
 
+# end the programs from the extra image that "rcall stop" leaves running
+release_extra_users() {
+	local m
+	# the drivers of mounted FUSE file systems (ntfs-3g)
+	for m in $(awk '$3 == "fuseblk" {print $2}' /proc/mounts); do
+		m=$(printf "$m") # a space in the name is listed as \040
+		if ! umount "$m"; then
+			flash_error "Can't unmount $m, close the files in use on it. Reboot to mount it again."
+		fi
+	done
+	# servers started by inetd: it survives "rcall stop" and starts a new one
+	# when a client reconnects (its watcher, respawned by init, would only
+	# restart it after three minutes)
+	if pidof inetd > /dev/null; then
+		inetd_stopped=1
+		killall watch-inetd.sh inetd >& /dev/null
+		sleep 1
+	fi
+	killall vsftpd rsync >& /dev/null
+	sleep 2
+}
+
 # rev-A:
 # - Flashing kernel, it should take about 21 seconds: 23 Verifying... OK
 # - Flashing rootfs, it should take about 86 seconds: 91 Verifying... OK
@@ -181,6 +203,7 @@ elif test "$flash" = "FlashIt"; then
 		# if UBI is in use, stop using it to free the mtd device for flashing
 		if mount -t ubifs | grep -q /rootmnt/ubiimage; then
 			if aufs.sh -l | grep -q /rootmnt/ubiimage; then
+				release_extra_users
 				# aufs holds a pseudo-link for each hard linked file copied up from
 				# the extra image (update_ca.sh makes one), which keeps the image
 				# busy with nothing using it: drop them
@@ -197,6 +220,8 @@ elif test "$flash" = "FlashIt"; then
 			fi
 		fi
 		ubidetach -p /dev/$sqimage_mtd  >&	/dev/null
+		# the web pages (the Reboot button) need inetd again
+		if test -n "$inetd_stopped"; then rcinetd start >& /dev/null; fi
 	fi
 
 	flash $kernel_file $kernel_mtd kernel
