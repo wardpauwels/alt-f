@@ -32,7 +32,24 @@ flash_error() {
 	echo "<strong><span class=\"error\">Failed</span></strong></p><p>You can repeat the fw download and firmware upgrade using HTTP<br>
 	after stopping all running processes (System->Utilities->Services, StopAll)<br>or \"TryIt\" another firmware, but <strong>don't reboot or poweroff the box until success</strong><br> or you will need to buy and solder a serial cable into the box to make it work again.</p><pre>$1</pre></body></html>"
 	rcsysctrl start >& /dev/null
+	# the services were stopped for flashing: start them again
+	if test -n "$services_stopped"; then rcall start >& /dev/null; fi
 	exit 1
+}
+
+# names of the processes whose program or libraries come from the extra image
+# (they keep it busy, so it can't be removed from / for flashing)
+ubi_users() {
+	local p f
+	for p in /proc/[0-9]*; do
+		{ readlink $p/exe; awk '$6 ~ /^\// {print $6}' $p/maps; } 2> /dev/null |
+		while read f; do
+			if test -e "/rootmnt/ubiimage$f"; then
+				echo "$(cat $p/comm 2> /dev/null) (pid ${p#/proc/})"
+				break
+			fi
+		done
+	done | sort -u | tr '\n' ' '
 }
 
 # rev-A:
@@ -131,6 +148,7 @@ elif test "$flash" = "FlashIt"; then
 	after stopping all running processes (System->Utilities->Services, StopAll).<br></h4>"
 
 	rcall stop >& /dev/null
+	services_stopped=1
 
 	echo timer > /tmp/sys/power_led/trigger
 	echo 50 > /tmp/sys/power_led/delay_off 
@@ -163,14 +181,14 @@ elif test "$flash" = "FlashIt"; then
 		if mount -t ubifs | grep -q /rootmnt/ubiimage; then
 			if aufs.sh -l | grep -q /rootmnt/ubiimage; then
 				if ! mount -t aufs -o remount,del=/rootmnt/ubiimage /; then
-					flash_error "Some processes are still running, stop them first."
+					flash_error "Some processes still use the extra image: $(ubi_users)"
 				fi
 			fi
 			if ! umount /rootmnt/ubiimage 2>/dev/null; then
 				# insert where /rootmnt/ro currently is; ro will be at bottom
 				ix=$(basename $(grep -l /rootmnt/ro /sys/fs/aufs/*/br?))
 				mount -t aufs -o remount,ins:${ix#br}:/rootmnt/ubiimage /
-				flash_error "Some processes are still running, stop them first."
+				flash_error "Some processes still use the extra image: $(ubi_users)"
 			fi
 		fi
 		ubidetach -p /dev/$sqimage_mtd  >&	/dev/null

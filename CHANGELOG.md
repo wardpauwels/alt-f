@@ -1,5 +1,24 @@
 # Alt-F changelog
 
+## 2.0RC4 (in development)
+
+### Fixes
+
+- **Firmware page: "Some processes are still running, stop them first."**
+  Before flashing, the page stops all services and takes the extra image
+  out of use. dbus never stopped: stopping it checks that no service that
+  needs it (avahi) is still running, and that check inherited dbus's own
+  `RC_PIDFILE`, so a stopped avahi looked running. dbus-daemon, a program
+  from the extra image, kept it busy and the page gave up. The dependency
+  checks in `/etc/init.d/common` now run without the caller's `RC_*`
+  settings.
+- **Services can be stopped without the Alt-F folder.** Services that need
+  the Alt-F packages folder refused status and stop as well as start when
+  the folder was missing; only start needs it.
+- **Firmware page:** when it gives up, it starts the services it stopped
+  again (SSH and Samba stayed off), and its error names the programs that
+  still use the extra image.
+
 ## 2.0RC3 (December 2026)
 
 ### Fixes
