@@ -58,3 +58,18 @@ The script checks the files and partitions, writes the extra image first
 and test-mounts it, then the base image and the kernel, each read back and
 compared. Reboot only after it prints "ALL DONE".
 Tested on a DNS-320 rev A1 on 2026-12-03.
+
+## Flashing only the kernel and base image
+
+For a box that already runs 2.0RC2 or later (the flash works), and a release
+that only changes the kernel or the base image, `flash-kernel-initrd.sh`
+writes just mtd1 and mtd2 and leaves the extra image, which is in use, alone.
+It is also a way around a Firmware page that stops with "Some processes are
+still running" (fixed in 2.0RC4). With `kernel-<version>` and
+`initramfs-<version>` from `dns323-fw -s`, listed in `SHA1SUMS`:
+
+    scp -O kernel-2.0RC3 initramfs-2.0RC3 SHA1SUMS flash-kernel-initrd.sh root@<box IP>:/tmp/
+    ssh root@<box IP> sh /tmp/flash-kernel-initrd.sh 2.0RC3
+
+Both partitions are read back and compared; reboot only after "ALL DONE".
+Tested on a DNS-320 rev A1 on 2026-12-03 (2.0RC2 to 2.0RC3).
