@@ -1,105 +1,129 @@
 [TOC]
 
-How to install:
-===============
+# Alt-F 2.0 Installation
 
-To use Alt-F you have to flash it using the same method used to upgrade the vendor’s firmware.
-This method replaces the D-Link firmware and probably will void the box warranty.
+## Supported boxes
 
-1. Reboot the box before start performing any upgrade.
+Alt-F 2.0 is built for:
 
-2. Start uninstalling ffp if you have it installed. That's enough to rename the 'ffp' folder to 'ffp-orig'.
- You can latter install ffp using Alt-F "ffp Package Manager" and recover configuration
- files from the previous 'ffp-orig' install.
- When Alt-F starts, if a ffp directory is found in the root directory of any filesystem,
- its init script will be executed, so all non needed ffp init scripts should be disable,
- and only services that Alt-F don't have should be kept.
-3. Look at the box bottom attached label to see its hardware revision level, then select the appropriate
- Alt-F-2.0RC1 bin file for it and use the normal firmware upgrade method to flash it.
- For example, the Alt-F-2.0RC1-DNS-320-rev-Ax.bin file is to be used on the DNS-320 rev-A1 or rev-A2,
- but not on the DNS-320-rev-B1.
- Don't try to flash firmware if your box is not supported
- 
- Alt-F firmware upgrade web page can flash the vendor's supplied firmware,
- so you can always do a "downgrade".
+* DNS-320 rev-A and rev-B
+* DNS-320L
+* DNS-325
+* DNR-322L
 
-  Alt-F 2.0 is built for the DNS-320 rev-A and rev-B, the DNS-320L, the DNS-325
-  and the DNR-322L. The DNS-321, DNS-323 and DNS-327L are no longer supported:
-  use Alt-F 1.0 on those.
+**Not supported in Alt-F 2.0:**
 
-  Alt-F 2.0RC1 has so far been tested in an emulator (see docs/TEST-REPORT.md),
-  not yet on every box. Earlier releases were tested on a DNS-325-rev-A1 and a
-  DNS-320L-rev-A1, and reported to work on the DNS-325-rev-A2, DNS-320L-rev-A3
-  and DNS-320-rev-A1/A2/B1/B2.
+* DNS-321
+* DNS-323
+* DNS-327L
 
-  OF COURSE THIS IS DANGEROUS, AND CAN TURN YOUR BOX INTO AN EXPENSIVE BLACK
-  BRICK IN YOUR DESKTOP. YOU HAVE BEEN WARNED.
+Those three boxes are no longer supported. Use Alt-F 1.0 on them.
+Do not flash Alt-F 2.0 on an unsupported box.
 
-4. After the reboot clear the cache of the browser, as this often causes problems.
- Use a current browser (Firefox, Chrome, Edge or Safari).
+Alt-F 2.0RC1 has so far been tested in an emulator (see `docs/TEST-REPORT.md`),
+not yet on every box. Earlier releases were tested on a DNS-325-rev-A1 and a
+DNS-320L-rev-A1, and reported to work on the DNS-325-rev-A2, DNS-320L-rev-A3
+and DNS-320-rev-A1/A2/B1/B2.
 
-Diagnosing Installation Problems
-================================
+> **OF COURSE THIS IS DANGEROUS, AND CAN TURN YOUR BOX INTO AN EXPENSIVE BLACK
+> BRICK IN YOUR DESKTOP. YOU HAVE BEEN WARNED.**
 
-0-The blue power led keeps blinking with a slow *heart beat* rate,
-  the blue disk leds blinks randomly.
-  This means that fsck is running and checking your disk filesystems.
-  This happens when the box is not cleanly shutdown, what happens
-  with the vendors firmware.
-  During the disk checking your data is not available, and you have to wait until
-  the disk checking finishes, at what time the blue power leds stops blinking
-  with the heartbeat pace and stays on steadily.
-  It can take a very long time for fsck to finish, depending on the disks
-  capacity and usage. As an example, checking a 88% full 230GB disk
-  takes about 12 minutes.
-  On power-off or reboot, Alt-F will properly unmount the disks, so the check/fix
-  step will not happens at the second and subsequent reboots.
+## How to install
 
-1-If the power led is not blinking with the heartbeat pace and you can't access
-  Alt-F web home page, before pulling the power cord you can try to see if Alt-F
-  is running by pressing and *keep* pressing the power button.
+To use Alt-F you have to flash it using the same method used to upgrade the
+vendor's firmware. This method replaces the D-Link firmware and probably will
+void the box warranty.
 
-  If Alt-F is running, after three seconds the right orange led starts flashing,
-  and three seconds later the orange left led; three seconds latter the
-  the leds stop blinking and you can release the power button.
-  This means that Alt-F is running, but you can't communicate with it --
-  there are network problems, see 3) below.
+1. Reboot the box before starting any upgrade.
 
-  You can reboot the box by releasing the power button while the right led
-  is flashing, or power it off releasing the power button when the left
-  led is flashing.
+2. Uninstall ffp if you have it installed. Renaming the `ffp` folder to
+   `ffp-orig` is enough. You can install ffp later using the Alt-F
+   "ffp Package Manager" and recover configuration files from `ffp-orig`.
 
-  If the above does not work, you have to restart the box by pulling the
-  power cord and reboot the box, which returns to the vendor's software.
+   When Alt-F starts, if an ffp directory is found in the root directory of
+   any filesystem, its init script will be executed. Disable all ffp init
+   scripts you don't need, and keep only the services Alt-F doesn't have.
 
+3. Look at the label on the bottom of the box to find its hardware revision,
+   then pick the matching Alt-F-2.0RC1 `.bin` file and flash it with the normal
+   firmware upgrade method.
 
-2-The most common problem here are network problems.
+   Example: `Alt-F-2.0RC1-DNS-320-rev-Ax.bin` is for a DNS-320 rev-A1 or rev-A2,
+   but **not** for a DNS-320-rev-B1.
 
-  If your box is using DHCP, assign it a static IP instead, using the
-  vendor's web page. Alt-F will use that IP. If using DHCP the current IP might
-  be in use by another computer, or the router might ignore communications with a
-  device using a IP not assigned by it.
+   Don't flash firmware if your box is not on the supported list above.
 
-  You can also try to ping, telnet, ssh or ftp the box, post the results.
+   The Alt-F firmware upgrade web page can flash the vendor's firmware, so you
+   can always "downgrade".
 
-How to upgrade:
-===============
+4. After the reboot, clear your browser cache, as stale cache often causes
+   problems. Use a current browser (Firefox, Chrome, Edge or Safari).
 
-1. If you are still using the "on top"/"reloaded" method, which is now discontinued,
- you will have to flash Alt-F and after rebooting you can delete the 'alt-f' folder
- (NOT the 'Alt-F' folder, notice the case) and the fun_plug script.
+## Diagnosing installation problems
 
-2. Reboot the box before start performing any upgrade.
+### 0. Blue power LED blinking slowly, disk LEDs blinking randomly
 
-3. Save current settings to a desktop computer (System->Settings, in the "Computer Disk" section,
- "Save current settings to file", hit the Download button)
- 
-4. Look at the box bottom attached label to see its hardware revision level, then select the appropriate
- Alt-F-2.0RC1 bin file for it and use the normal firmware upgrade method to flash it.
- For example, the Alt-F-2.0RC1-DNS-320-rev-Ax.bin file is to be used on the DNS-320 rev-A1 or rev-A2,
- but not the DNS-320-rev-B1.
- Don't try to flash firmware if your box is not supported
+This means fsck is checking your disk filesystems. It happens when the box
+was not cleanly shut down, which is what the vendor's firmware does.
 
-5. All Disk-installable packages must be updated (Packages->Alt-F, UpdatePackagList, then UpdateAll)
- Stop all services before doing that (System->Utilities, Services section, hit the StopAll button)
+Your data is not available until the check finishes. The blue power LED
+stops blinking and stays on steadily when it's done. The check can take a
+long time, depending on disk size and usage: checking an 88% full 230 GB
+disk takes about 12 minutes.
 
+On power-off or reboot, Alt-F unmounts the disks properly, so the check
+won't run again at later reboots.
+
+### 1. Power LED not blinking, and no access to the Alt-F web home page
+
+Before pulling the power cord, check whether Alt-F is running: press and
+**keep** pressing the power button.
+
+If Alt-F is running, after three seconds the right orange LED starts
+flashing. Three seconds later the left orange LED starts flashing. After
+three more seconds the LEDs stop blinking and you can release the button.
+
+This means Alt-F is running, but you can't communicate with it. There is a
+network problem; see item 2 below.
+
+To reboot, release the power button while the right LED is flashing. To
+power off, release it while the left LED is flashing.
+
+If neither works, pull the power cord and restart the box. It will boot
+back into the vendor's software.
+
+### 2. Network problems
+
+Network problems are the most common cause of trouble.
+
+If your box uses DHCP, give it a static IP instead, using the vendor's web
+page. Alt-F will use that IP. With DHCP, the current IP may already be in
+use by another computer, or the router may ignore traffic from a device
+whose IP it didn't assign.
+
+You can also try to ping, telnet, ssh or ftp to the box, and post the
+results.
+
+## How to upgrade
+
+1. If you still use the "on top" or "reloaded" method (now discontinued),
+   flash Alt-F, then after rebooting delete the `alt-f` folder (NOT the
+   `Alt-F` folder; note the case) and the `fun_plug` script.
+
+2. Reboot the box before starting any upgrade.
+
+3. Save your current settings to a desktop computer: **System → Settings**,
+   "Computer Disk" section, "Save current settings to file", then Download.
+
+4. Look at the label on the bottom of the box to find its hardware revision,
+   then pick the matching Alt-F-2.0RC1 `.bin` file and flash it with the normal
+   firmware upgrade method.
+
+   Example: `Alt-F-2.0RC1-DNS-320-rev-Ax.bin` is for a DNS-320 rev-A1 or rev-A2,
+   but **not** for a DNS-320-rev-B1.
+
+   Don't flash firmware if your box is not on the supported list above.
+
+5. Update all disk-installable packages: **Packages → Alt-F**, UpdatePackageList,
+   then UpdateAll. Stop all services first: **System → Utilities**, Services
+   section, StopAll.

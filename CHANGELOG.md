@@ -7,6 +7,15 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.9] - unreleased
+
+### Changed
+
+- README.INSTALL: a "Supported boxes" section at the top lists the boxes
+  Alt-F 2.0 supports, and the DNS-321, DNS-323 and DNS-327L as not supported
+  (use Alt-F 1.0 on them). The install steps are unchanged; the file is laid
+  out with consistent headings.
+
 ## [2.0.0-rc.8] - unreleased
 
 ### Fixed
