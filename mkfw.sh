@@ -87,6 +87,13 @@ DESTD=$BLDDIR/binaries/$board
 KVER=$(cat $BLDDIR/project_build_arm/$board/.linux-version)
 VER=$(cut -f2 -d" " customroot/etc/Alt-F)
 
+# the kernel must have the drivers the real boxes need (QEMU can't test them)
+if ! sh $(dirname $0)/scripts/check-kernel-config.sh \
+	$BLDDIR/project_build_arm/$board/linux-$KVER/.config; then
+	echo "mkfw: kernel config is missing options the boxes need, exiting"
+	exit 1
+fi
+
 if ! test -f ${DESTD}/zImage -a -f ${DESTD}/$rootfs; then
 	echo "mkfw: ${DESTD}/zImage or ${DESTD}/$rootfs not found, exiting"
 	exit 1

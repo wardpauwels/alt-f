@@ -17,6 +17,14 @@
   Loading it brings the flash back, so 2.0RC2 can be flashed from the
   Firmware page without a serial console (see its README).
 
+### Build
+
+- `mkfw.sh` checks the kernel config first (`scripts/check-kernel-config.sh`)
+  and stops when an option the boxes need is missing: flash (NAND, ECC,
+  UBI, jffs2), network, SATA, boot (appended device tree, initramfs,
+  squashfs, aufs), swap, and a restart after a panic. QEMU can't emulate
+  this hardware, so such a gap would otherwise only show on a real box.
+
 ## 2.0RC1 (in development, December 2026)
 
 A new major version: Linux 6.12 LTS instead of 4.14, current versions of
