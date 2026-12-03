@@ -19,6 +19,8 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   Pauwels and the GitHub repository, `github.com/wardpauwels/alt-f`.
 - The About page links to the GitHub repository and says Alt-F 2.0 is
   maintained by Ward Pauwels there.
+- The `TODO` file is removed. Its open items are GitHub issues #21 to #91,
+  one per item.
 
 ## [2.0.0-rc.9] - unreleased
 
