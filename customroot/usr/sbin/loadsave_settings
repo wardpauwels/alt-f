@@ -260,12 +260,15 @@ loadflashdef() {
 		# not changing perms of initscripts which are not in the list.
 		# Necessary to preserve perms for new initscripts
 		while read x f; do
-			if test -n "$f"; then # compat with previous format
+			if test -n "$f"; then
 				if test "$x" = "x"; then
 					chmod +x $f
 				else
 					chmod -x $f
 				fi
+			elif test -f "$x"; then
+				# the format of Alt-F 1.0: only the boot enabled scripts are listed
+				chmod +x $x
 			fi
 			f=""
 		done < $initscripts_perms
