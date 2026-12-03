@@ -597,7 +597,7 @@ help:
 	@echo '  external-deps          - list external packages used'
 	@echo '  flush                  - flush configuration cache'
 	@echo
-	@echo 'See docs/README and docs/buildroot.html for further details'
+	@echo 'See docs/BUILDROOT.md and docs/buildroot.html for further details'
 	@echo
 
 release: distclean
