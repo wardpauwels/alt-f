@@ -16,6 +16,9 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   (use Alt-F 1.0 on them), and asks for an issue on the GitHub repository if
   you would like support for one of them. The install steps are unchanged;
   the file uses Markdown headings.
+- README.BUILD, README.USE and docs/README use Markdown headings and code
+  blocks instead of underlined headings, with some wording fixes in
+  README.USE.
 
 ## [2.0.0-rc.8] - unreleased
 
