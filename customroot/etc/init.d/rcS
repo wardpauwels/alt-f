@@ -315,7 +315,8 @@ hostname -F /etc/hostname
 # settings saved by older Alt-F have "client udhcpc" in the dhcp stanza, which
 # busybox >= 1.32 ifupdown passes to udhcpc as the removed "-c" option: udhcpc
 # then doesn't start and the lease is never renewed.
-if test -f /etc/network/interfaces; then
+# only rewrite the file when needed, or it shows up as changed after every boot
+if grep -qs '^[[:space:]]*client[[:space:]]' /etc/network/interfaces; then
 	sed -i '/^[[:space:]]*client[[:space:]]/d' /etc/network/interfaces
 fi
 
