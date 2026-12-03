@@ -1,1 +1,1 @@
-include package/database/*/*.mk
+include $(sort $(wildcard package/database/*/*.mk))

@@ -1,1 +1,1 @@
-include package/editors/*/*.mk
+include $(sort $(wildcard package/editors/*/*.mk))

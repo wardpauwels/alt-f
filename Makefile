@@ -233,7 +233,7 @@ all: world
 # In this section, we need .config
 include .config.cmd
 
-include project/*.mk
+include $(sort $(wildcard project/*.mk))
 
 # We also need the various per-package makefiles, which also add
 # each selected package to TARGETS if that package was selected
@@ -253,14 +253,16 @@ include toolchain/mklibs/mklibs.mk
 include toolchain/sstrip/sstrip.mk
 include toolchain/uClibc/uclibc.mk
 else
-include toolchain/*/*.mk
+include $(sort $(wildcard toolchain/*/*.mk))
 endif
 
 ifeq ($(BR2_PACKAGE_LINUX),y)
 TARGETS+=linux26-modules
 endif
 
-include package/*/*.mk
+# sorted: make 4.2 reads a wildcard in the order the disk returns, so the build
+# order differed between machines, and with it which hidden dependencies broke
+include $(sort $(wildcard package/*/*.mk))
 
 TARGETS+=target-finalize
 
