@@ -33,6 +33,13 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## [2.0.0-rc.5] - unreleased
 
+### Changed
+
+- `busybox` is downloaded from the buildroot mirror; busybox.net timed out
+  from GitHub's build machines.
+- GitHub Actions: the build container uses the runner's certificate list, so
+  downloads from sites with newer authorities work.
+
 ### Fixed
 
 - `/etc/network/interfaces` was rewritten at every boot, so it was always
@@ -44,14 +51,25 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   releases these; NTFS disks stay unmounted until the reboot. Upgrading
   from an earlier 2.0 release still needs this done by hand.
 
+## [2.0.0-rc.4] - unreleased
+
+### Added
+
+- `recovery/nand-ecc-2.0RC1/flash-kernel-initrd.sh` flashes only the
+  kernel and base image over SSH, each read back and compared, on a box
+  that runs 2.0RC2 or later.
+
 ### Changed
 
-- `busybox` is downloaded from the buildroot mirror; busybox.net timed out
-  from GitHub's build machines.
-- GitHub Actions: the build container uses the runner's certificate list, so
-  downloads from sites with newer authorities work.
-
-## [2.0.0-rc.4] - unreleased
+- GitHub Actions: quick checks on every push; a full firmware build by
+  hand or on a `v*` tag, which creates a draft release (`scripts/ci`).
+- A clean tree builds bison before configuring the kernel.
+- Packages under `build/` no longer see the git repository of the tree, so
+  local changes can't break the build of the host autoconf.
+- A clean tree builds Samba: the build PC's bison gets its own data files.
+- The target skeleton has `/sbin`, so packages installing there no longer
+  depend on another one creating it first.
+- GitHub Actions: the downloaded sources are cached again.
 
 ### Fixed
 
@@ -65,14 +83,6 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Settings saved by Alt-F 1.0** list the enabled services in an older
   format, which was ignored; they are enabled again when it is loaded.
   Settings saved by 2.0 keep the on/off state they were saved with.
-
-### Added
-
-- `recovery/nand-ecc-2.0RC1/flash-kernel-initrd.sh` flashes only the
-  kernel and base image over SSH, each read back and compared, on a box
-  that runs 2.0RC2 or later.
-
-### Fixed
 
 - **Firmware page: "Some processes are still running, stop them first."**
   Before flashing, the page stops all services and takes the extra image
@@ -93,18 +103,6 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Extra image package lists** kept the `.lst` name when the build host
   had no `rename` command.
 
-### Changed
-
-- GitHub Actions: quick checks on every push; a full firmware build by
-  hand or on a `v*` tag, which creates a draft release (`scripts/ci`).
-- A clean tree builds bison before configuring the kernel.
-- Packages under `build/` no longer see the git repository of the tree, so
-  local changes can't break the build of the host autoconf.
-- A clean tree builds Samba: the build PC's bison gets its own data files.
-- The target skeleton has `/sbin`, so packages installing there no longer
-  depend on another one creating it first.
-- GitHub Actions: the downloaded sources are cached again.
-
 ## [2.0.0-rc.3] - 2026-12-03
 
 ### Fixed
@@ -119,6 +117,14 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   not affected.
 
 ## [2.0.0-rc.2] - 2026-12-03
+
+### Changed
+
+- `mkfw.sh` checks the kernel config first (`scripts/check-kernel-config.sh`)
+  and stops when an option the boxes need is missing: flash (NAND, ECC,
+  UBI, jffs2), network, SATA, boot (appended device tree, initramfs,
+  squashfs, aufs), swap, and a restart after a panic. QEMU can't emulate
+  this hardware, so such a gap would otherwise only show on a real box.
 
 ### Fixed
 
@@ -135,14 +141,6 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   Loading it brings the flash back, so 2.0RC2 can be flashed from the
   Firmware page without a serial console (see its README).
 
-### Changed
-
-- `mkfw.sh` checks the kernel config first (`scripts/check-kernel-config.sh`)
-  and stops when an option the boxes need is missing: flash (NAND, ECC,
-  UBI, jffs2), network, SATA, boot (appended device tree, initramfs,
-  squashfs, aufs), swap, and a restart after a panic. QEMU can't emulate
-  this hardware, so such a gap would otherwise only show on a real box.
-
 ## [2.0.0-rc.1] - 2026-12-02
 
 A new major version: Linux 6.12 LTS instead of 4.14, current versions of
@@ -155,28 +153,12 @@ DNS-320 rev A and B, DNS-320L, DNS-325 and DNR-322L. Support for the
 DNS-321, DNS-323 and DNS-327L has been dropped, as have the duplicate
 Samba 3 packages.
 
-### Changed
-
 - Linux 6.12.120 LTS (was 4.14.268), with the kernel patches carried over.
 - Toolchain gcc 7.4 with uClibc-ng 1.0.44, built by `mktc.sh`.
 - Kernel config: both members of the optimization choice set and
   `olddefconfig` used, so a build never stops for questions; gcc plugins
   off (gcc 7.4 crashes on 6.12 with structleak).
 - Kernel modules list updated for 6.12.120.
-
-### Security
-
-busybox 1.20.2 → 1.38.0, openssl 1.1.1w → 3.5.10 LTS, dropbear 2026.94,
-openssh 10.6p2, stunnel 5.82, curl 8.23.0, dnsmasq 2.93, rsync 3.5.2,
-minidlna 1.3.3, expat 2.11.0, libexif 0.6.26, sqlite 3.48.0,
-libevent 2.1.13, ntfs-3g 2026.7.7, cifs-utils 6.15, cryptodev 1.14,
-libogg 1.3.6, libvorbis 1.3.7; wsdd2 from the OpenWrt mirror (its
-upstream is gone).
-
-- telnet is disabled by default (ssh is on).
-- Samba requires SMB2 or newer (SMB1 is refused).
-
-### Changed
 
 - New "modern" theme, now the default: side menu with collapsible groups
   that can be folded to an icon strip, light, dark or automatic colours
@@ -190,8 +172,6 @@ upstream is gone).
 - System → Utilities, Theme: the menu checkboxes are on their own lines.
 - About page: current boxes, versions of the main components, working
   links; it now needs a login.
-
-### Changed
 
 Measured in QEMU on all 68 read-only web pages: 56% fewer processes
 started per page (6052 → 2641) and 41% less time (51.6 → 30.5 s).
@@ -209,6 +189,16 @@ started per page (6052 → 2641) and 41% less time (51.6 → 30.5 s).
   every boot, so a firmware update still loads the new files.
 - Kernel: mq-deadline I/O scheduler for the disks (was none), so large
   writes don't hold up reads.
+
+- `scripts/qemu-boot-test.sh` boots the real firmware images in QEMU
+  (ARM versatilepb board, with emulated settings flash).
+- `scripts/qemu-svc-test.sh` tests the web interface (every page),
+  ssh/sftp, Samba, ftp over TLS and rsync on the running emulator.
+- `scripts/webtest-wsl.sh` runs the web interface on a PC under qemu-user.
+- Results: [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
+
+- CHANGELOG.md (was NEWS) with all release notes; README.BUILD, README.INSTALL
+  and README.USE brought up to date; the two TODO files merged into TODO.
 
 ### Fixed
 
@@ -230,19 +220,17 @@ started per page (6052 → 2641) and 41% less time (51.6 → 30.5 s).
 - 69 symlinks that had been flattened into text files restored, and the
   executable bit on scripts.
 
-### Changed
+### Security
 
-- `scripts/qemu-boot-test.sh` boots the real firmware images in QEMU
-  (ARM versatilepb board, with emulated settings flash).
-- `scripts/qemu-svc-test.sh` tests the web interface (every page),
-  ssh/sftp, Samba, ftp over TLS and rsync on the running emulator.
-- `scripts/webtest-wsl.sh` runs the web interface on a PC under qemu-user.
-- Results: [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
+busybox 1.20.2 → 1.38.0, openssl 1.1.1w → 3.5.10 LTS, dropbear 2026.94,
+openssh 10.6p2, stunnel 5.82, curl 8.23.0, dnsmasq 2.93, rsync 3.5.2,
+minidlna 1.3.3, expat 2.11.0, libexif 0.6.26, sqlite 3.48.0,
+libevent 2.1.13, ntfs-3g 2026.7.7, cifs-utils 6.15, cryptodev 1.14,
+libogg 1.3.6, libvorbis 1.3.7; wsdd2 from the OpenWrt mirror (its
+upstream is gone).
 
-### Changed
-
-- CHANGELOG.md (was NEWS) with all release notes; README.BUILD, README.INSTALL
-  and README.USE brought up to date; the two TODO files merged into TODO.
+- telnet is disabled by default (ssh is on).
+- Samba requires SMB2 or newer (SMB1 is refused).
 
 ## Changes after 1.0, by the original author (not released)
 
