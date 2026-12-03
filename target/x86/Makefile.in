@@ -1,3 +1,3 @@
 ifeq ($(BR2_i386),y)
-include target/x86/*/*.mk
+include $(sort $(wildcard target/x86/*/*.mk))
 endif

@@ -1,1 +1,1 @@
-include target/powerpc/*/*.mk
+include $(sort $(wildcard target/powerpc/*/*.mk))

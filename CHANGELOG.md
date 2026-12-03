@@ -7,6 +7,18 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.13] - unreleased
+
+### Fixed
+
+- The build reads the package and target makefiles in the same order on
+  every machine; before, packages that rely on one another without saying so
+  broke on some machines only. `bin`, `lib`, `usr/bin` and `usr/lib` are in
+  the target skeleton.
+- `wget` no longer depends on PCRE2's install step, which it doesn't use.
+- `ntfs-3g` is downloaded from the buildroot mirror; tuxera.com refused
+  GitHub's build machines.
+
 ## [2.0.0-rc.12] - unreleased
 
 ### Fixed

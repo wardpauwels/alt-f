@@ -69,7 +69,7 @@ include target/u-boot/Makefile.in
 endif
 
 # and finally build the filesystems/tarballs
-include target/*/*.mk
+include $(sort $(wildcard target/*/*.mk))
 
 # kernel rules
 # We already did add the kernel target to TARGETS and now just pull in the rules

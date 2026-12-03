@@ -27,6 +27,6 @@ endif
 
 $(eval $(call AUTOTARGETS,package,wget))
 
-$(WGET_HOOK_POST_INSTALL): $(PCRE2_TARGET_INSTALL_TARGET)
+$(WGET_HOOK_POST_INSTALL):
 	rm $(TARGET_DIR)/etc/wgetrc
 	touch $@

@@ -1,1 +1,1 @@
--include target/xtensa/*/*.mk
+-include $(sort $(wildcard target/xtensa/*/*.mk))
