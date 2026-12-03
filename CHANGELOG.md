@@ -17,6 +17,8 @@
 
 - `busybox` is downloaded from the buildroot mirror; busybox.net timed out
   from GitHub's build machines.
+- GitHub Actions: the build container uses the runner's certificate list, so
+  downloads from sites with newer authorities work.
 
 ## 2.0RC4 (in development)
 

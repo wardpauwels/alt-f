@@ -19,6 +19,10 @@ jobs:
     # set the repository variable BUILD_RUNNER to use another (self-hosted) runner
     runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 360
+    env:
+      # the old build container borrows the runner's certificate list: buster's
+      # lacks newer authorities, and downloads fail as "not trusted"
+      CA: /etc/ssl/certs/ca-certificates.crt
     steps:
       - uses: actions/checkout@v7
 
