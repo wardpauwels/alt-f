@@ -49,7 +49,8 @@ If you would like support for one of these boxes, open an issue on the
 project's GitHub repository (`github.com/wardpauwels/alt-f`).
 
 Alt-F 2.0RC1 has so far been tested in an emulator (see `docs/TEST-REPORT.md`),
-not yet on every box. Earlier releases were tested on a DNS-325-rev-A1 and a
+not yet on every box. Alt-F 2.0RC6 was reported to work on the maintainer's
+local box (see issue #21 on GitHub). Earlier releases were tested on a DNS-325-rev-A1 and a
 DNS-320L-rev-A1, and reported to work on the DNS-325-rev-A2, DNS-320L-rev-A3
 and DNS-320-rev-A1/A2/B1/B2.
 
