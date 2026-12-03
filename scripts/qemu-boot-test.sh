@@ -57,7 +57,9 @@ image() {
 start() {
 	test -f $W/base.sqfs || image
 	: > $W/serial.log
-	qemu-system-arm -M versatilepb -m 128 -no-reboot \
+	# no -no-reboot: a restart (web UI, or a kernel panic) starts the box
+	# again, as on a real one, instead of ending QEMU
+	qemu-system-arm -M versatilepb -m 128 \
 		-kernel $KDIR/arch/arm/boot/zImage \
 		-dtb $KDIR/arch/arm/boot/dts/arm/versatile-pb.dtb \
 		-initrd $W/base.sqfs \
