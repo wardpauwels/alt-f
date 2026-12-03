@@ -45,6 +45,9 @@
 - GitHub Actions: quick checks on every push; a full firmware build by
   hand or on a `v*` tag, which creates a draft release (`scripts/ci`).
 - A clean tree builds bison before configuring the kernel.
+- Packages under `build/` no longer see the git repository of the tree, so
+  local changes can't break the build of the host autoconf.
+- A clean tree builds Samba: the build PC's bison gets its own data files.
 
 ## 2.0RC3 (December 2026)
 

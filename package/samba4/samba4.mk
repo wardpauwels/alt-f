@@ -47,6 +47,9 @@ SAMBA4_CONF_ENV = \
 
 # SAMBA4_PYTHON = PYTHON="$(HOST_DIR)/bin/python3"
 SAMBA4_PYTHON = PYTHON="/usr/bin/python3"
+# samba uses the build PC's bison (BISON above), so give it that one's data and
+# not the host tree's, which package/Makefile.in points every bison at
+SAMBA4_PYTHON += BISON_PKGDATADIR=/usr/share/bison
 
 ifeq ($(BR2_PACKAGE_PYTHON3),y)
 SAMBA4_PYTHON += PYTHON_CONFIG="$(STAGING_DIR)/usr/bin/python3-config"
