@@ -50,6 +50,9 @@
 - Packages under `build/` no longer see the git repository of the tree, so
   local changes can't break the build of the host autoconf.
 - A clean tree builds Samba: the build PC's bison gets its own data files.
+- The target skeleton has `/sbin`, so packages installing there no longer
+  depend on another one creating it first.
+- GitHub Actions: the downloaded sources are cached again.
 
 ## 2.0RC3 (December 2026)
 

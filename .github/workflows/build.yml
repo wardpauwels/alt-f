@@ -74,9 +74,14 @@ jobs:
       - name: Firmware
         run: docker run --rm -v "$PWD:/work" altf-build bash scripts/ci/build.sh firmware
 
+      # 'make dirs' leaves a dl/dl link to the container's /work/dl, broken here
+      - name: Tidy sources
+        if: always()
+        run: if [ -L dl/dl ]; then rm dl/dl; fi
+
       # also after a failure: don't download everything again
       - name: Save sources
-        if: always() && steps.dl.outputs.cache-hit != 'true' && hashFiles('dl/*') != ''
+        if: always() && steps.dl.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: dl
