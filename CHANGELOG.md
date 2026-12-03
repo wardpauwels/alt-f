@@ -1,5 +1,12 @@
 # Alt-F changelog
 
+## 2.0RC5 (in development)
+
+### Fixes
+
+- `/etc/network/interfaces` was rewritten at every boot, so it was always
+  listed as changed since the last settings save.
+
 ## 2.0RC4 (in development)
 
 ### Boot services
