@@ -1,6 +1,6 @@
 #!/bin/bash
 # Clean, unattended firmware build, as run by .github/workflows/build.yml
-# inside scripts/ci/Dockerfile. Steps of README.BUILD.
+# inside scripts/ci/Dockerfile. Steps of README.BUILD.md.
 #
 #   scripts/ci/build.sh toolchain   the cross toolchain (mktc.sh)
 #   scripts/ci/build.sh firmware    packages, kernel, images; results in dist/
