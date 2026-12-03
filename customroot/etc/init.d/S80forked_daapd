@@ -5,7 +5,6 @@ NAME=forked-daapd
 TYPE=user
 NEED_ALTF_DIR=1
 
-EXCLUDEDBY="mt_daapd"
 REQUIRE="avahi_daemon"
 
 CONF_FORKED=/etc/$NAME.conf
