@@ -28,12 +28,15 @@ echo "shell syntax: $n scripts checked"
 kver=$(sed -n 's/^BR2_CUSTOM_LINUX26_VERSION="\(.*\)"/\1/p' local/dns325/dns325.config)
 sh scripts/check-kernel-config.sh local/dns325/linux-$kver.config || fail "kernel config"
 
-# the firmware version has its changelog section (it becomes the release notes)
-ver=$(cut -f2 -d' ' customroot/etc/Alt-F)
-if grep -q "^## $ver\b" CHANGELOG.md; then
-	echo "changelog: has a section for $ver"
+# the version is the newest CHANGELOG.md section, it must be semver and the
+# firmware (customroot/etc/Alt-F) must have it
+ver=$(bash scripts/ci/version.sh < CHANGELOG.md)
+if printf '%s\n' "$ver" | grep -qE '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$'; then
+	echo "version: $ver"
 else
-	fail "CHANGELOG.md has no '## $ver' section"
+	fail "CHANGELOG.md's newest version '$ver' is not semver"
 fi
+alt=$(tr -d '\r\n' < customroot/etc/Alt-F)
+[ "$alt" = "$ver" ] || fail "customroot/etc/Alt-F says '$alt', CHANGELOG.md says '$ver'"
 
 exit $st

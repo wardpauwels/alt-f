@@ -1,8 +1,15 @@
-# Alt-F changelog
+# Changelog
 
-## 2.0RC6 (in development)
+All notable changes to Alt-F are documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version
+follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### Removed services
+The newest `## [version]` section is the version of the project. Each pull
+request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## [2.0.0-rc.6] - unreleased
+
+### Removed
 
 - Removed deprecated, insecure or unmaintained services: pptpd (PPTP is
   broken; use OpenVPN), polipo, CouchPotato (both instances), uShare,
@@ -10,9 +17,9 @@
   (Apple is removing AFP). Their settings pages are gone. Saved settings
   that enable them have no effect after the upgrade.
 
-## 2.0RC5 (in development)
+## [2.0.0-rc.5] - unreleased
 
-### Fixes
+### Fixed
 
 - `/etc/network/interfaces` was rewritten at every boot, so it was always
   listed as changed since the last settings save.
@@ -23,16 +30,16 @@
   releases these; NTFS disks stay unmounted until the reboot. Upgrading
   from an earlier 2.0 release still needs this done by hand.
 
-### Build
+### Changed
 
 - `busybox` is downloaded from the buildroot mirror; busybox.net timed out
   from GitHub's build machines.
 - GitHub Actions: the build container uses the runner's certificate list, so
   downloads from sites with newer authorities work.
 
-## 2.0RC4 (in development)
+## [2.0.0-rc.4] - unreleased
 
-### Boot services
+### Fixed
 
 - **Nearly every service started at boot.** When the executable bits lost
   with the source were restored, all init scripts got one, also those
@@ -45,13 +52,13 @@
   format, which was ignored; they are enabled again when it is loaded.
   Settings saved by 2.0 keep the on/off state they were saved with.
 
-### Recovery
+### Added
 
 - `recovery/nand-ecc-2.0RC1/flash-kernel-initrd.sh` flashes only the
   kernel and base image over SSH, each read back and compared, on a box
   that runs 2.0RC2 or later.
 
-### Fixes
+### Fixed
 
 - **Firmware page: "Some processes are still running, stop them first."**
   Before flashing, the page stops all services and takes the extra image
@@ -72,7 +79,7 @@
 - **Extra image package lists** kept the `.lst` name when the build host
   had no `rename` command.
 
-### Build
+### Changed
 
 - GitHub Actions: quick checks on every push; a full firmware build by
   hand or on a `v*` tag, which creates a draft release (`scripts/ci`).
@@ -84,9 +91,9 @@
   depend on another one creating it first.
 - GitHub Actions: the downloaded sources are cached again.
 
-## 2.0RC3 (December 2026)
+## [2.0.0-rc.3] - December 2026
 
-### Fixes
+### Fixed
 
 - **RAID arrays with 0.90 metadata were started but not mounted.** Since
   2.0 the md driver is a module, so the arrays are only assembled by
@@ -97,9 +104,9 @@
   is now read after `mdadm --incremental`. Arrays with 1.x metadata were
   not affected.
 
-## 2.0RC2 (December 2026)
+## [2.0.0-rc.2] - December 2026
 
-### Fixes
+### Fixed
 
 - **No flash on Kirkwood boxes (2.0RC1).** The kernel was built without
   `CONFIG_MTD_NAND_ECC_SW_HAMMING`, which the Kirkwood NAND driver
@@ -114,7 +121,7 @@
   Loading it brings the flash back, so 2.0RC2 can be flashed from the
   Firmware page without a serial console (see its README).
 
-### Build
+### Changed
 
 - `mkfw.sh` checks the kernel config first (`scripts/check-kernel-config.sh`)
   and stops when an option the boxes need is missing: flash (NAND, ECC,
@@ -122,19 +129,19 @@
   squashfs, aufs), swap, and a restart after a panic. QEMU can't emulate
   this hardware, so such a gap would otherwise only show on a real box.
 
-## 2.0RC1 (in development, December 2026)
+## [2.0.0-rc.1] - December 2026
 
 A new major version: Linux 6.12 LTS instead of 4.14, current versions of
 the security relevant packages, a new web interface, and only the Kirkwood
 boxes (DNS-320, DNS-320L, DNS-325, DNR-322L) are supported.
 
-### Supported boxes
+### Changed
 
 DNS-320 rev A and B, DNS-320L, DNS-325 and DNR-322L. Support for the
 DNS-321, DNS-323 and DNS-327L has been dropped, as have the duplicate
 Samba 3 packages.
 
-### Kernel and toolchain
+### Changed
 
 - Linux 6.12.120 LTS (was 4.14.268), with the kernel patches carried over.
 - Toolchain gcc 7.4 with uClibc-ng 1.0.44, built by `mktc.sh`.
@@ -143,7 +150,7 @@ Samba 3 packages.
   off (gcc 7.4 crashes on 6.12 with structleak).
 - Kernel modules list updated for 6.12.120.
 
-### Security updates
+### Security
 
 busybox 1.20.2 → 1.38.0, openssl 1.1.1w → 3.5.10 LTS, dropbear 2026.94,
 openssh 10.6p2, stunnel 5.82, curl 8.23.0, dnsmasq 2.93, rsync 3.5.2,
@@ -155,7 +162,7 @@ upstream is gone).
 - telnet is disabled by default (ssh is on).
 - Samba requires SMB2 or newer (SMB1 is refused).
 
-### Web interface
+### Changed
 
 - New "modern" theme, now the default: side menu with collapsible groups
   that can be folded to an icon strip, light, dark or automatic colours
@@ -170,7 +177,7 @@ upstream is gone).
 - About page: current boxes, versions of the main components, working
   links; it now needs a login.
 
-### Performance
+### Changed
 
 Measured in QEMU on all 68 read-only web pages: 56% fewer processes
 started per page (6052 → 2641) and 41% less time (51.6 → 30.5 s).
@@ -189,7 +196,7 @@ started per page (6052 → 2641) and 41% less time (51.6 → 30.5 s).
 - Kernel: mq-deadline I/O scheduler for the disks (was none), so large
   writes don't hold up reads.
 
-### Fixes
+### Fixed
 
 - Boot: after a kernel panic the box restarts after 10 seconds instead of
   stopping (`CONFIG_PANIC_TIMEOUT=10`, as ShareOS does).
@@ -209,7 +216,7 @@ started per page (6052 → 2641) and 41% less time (51.6 → 30.5 s).
 - 69 symlinks that had been flattened into text files restored, and the
   executable bit on scripts.
 
-### Testing
+### Changed
 
 - `scripts/qemu-boot-test.sh` boots the real firmware images in QEMU
   (ARM versatilepb board, with emulated settings flash).
@@ -218,7 +225,7 @@ started per page (6052 → 2641) and 41% less time (51.6 → 30.5 s).
 - `scripts/webtest-wsl.sh` runs the web interface on a PC under qemu-user.
 - Results: [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
 
-### Documentation
+### Changed
 
 - CHANGELOG.md (was NEWS) with all release notes; README.BUILD, README.INSTALL
   and README.USE brought up to date; the two TODO files merged into TODO.
@@ -252,7 +259,7 @@ TODO: use a stronger/longer password encryption method. Currently passwords are 
 
 ```
 
-## 1.0 (October 13, 2017)
+## [1.0.0] - 2017-10-13
 
 ```text
 
@@ -373,7 +380,7 @@ Firmware upgrading instructions:
  
 ```
 
-## 0.1RC5 (June 25, 2016)
+## [0.1.0-rc.5] - 2016-06-25
 
 ```text
 
@@ -425,7 +432,7 @@ Known issues:
 
 ```
 
-## 0.1RC4.1 (February 3, 2015)
+## [0.1.0-rc.4.1] - 2015-02-03
 
 ```text
 
@@ -502,7 +509,7 @@ Some relevant user-related changes since RC4:
 
 ```
 
-## 0.1RC4 (June 24, 2014)
+## [0.1.0-rc.4] - 2014-06-24
 
 ```text
 
@@ -566,7 +573,7 @@ known issues:
 
 ```
 
-## 0.1RC3 (March 23, 2013)
+## [0.1.0-rc.3] - 2013-03-23
 
 ```text
 
@@ -626,7 +633,7 @@ After one year I just don't remember all made changes. The most recent and notew
 
 ```
 
-## 0.1RC2 (February 21, 2012)
+## [0.1.0-rc.2] - 2012-02-21
 
 ```text
 
@@ -671,7 +678,7 @@ to try the new version without messing up with the fun_plug installation.
 
 ```
 
-## 0.1RC1 (October 13, 2011)
+## [0.1.0-rc.1] - 2011-10-13
 
 ```text
 
@@ -729,7 +736,7 @@ to try the new version without messing up with the fun_plug installation.
 
 ```
 
-## 0.1B7 on Alt-F first anniversary (March 26, 2011)
+## [0.1.0-b.7] - 2011-03-26 (Alt-F first anniversary)
 
 ```text
 
@@ -795,7 +802,7 @@ The experimental feed was deleted.
 
 ```
 
-## 0.1B6 (December 20, 2010)
+## [0.1.0-b.6] - 2010-12-20
 
 ```text
 
@@ -840,7 +847,7 @@ What's new:
 
 ```
 
-## 0.1B5 (October 22, 2010)
+## [0.1.0-b.5] - 2010-10-22
 
 ```text
 
@@ -864,7 +871,7 @@ What's new:
 
 ```
 
-## 0.1B4 (September 22, 2010)
+## [0.1.0-b.4] - 2010-09-22
 
 ```text
 
@@ -904,7 +911,7 @@ Known Issues:
 
 ```
 
-## 0.1B3 (July 22, 2010)
+## [0.1.0-b.3] - 2010-07-22
 
 ```text
 
@@ -977,7 +984,7 @@ Known Issues:
 
 ```
 
-## 0.1B2 (April 23 2010)
+## [0.1.0-b.2] - 2010-04-23
 
 ```text
 
@@ -991,5 +998,5 @@ What's new:
 
 ```
 
-## 0.1B1 (March 26, 2010)
+## [0.1.0-b.1] - 2010-03-26
 
