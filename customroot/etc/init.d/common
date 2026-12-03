@@ -27,7 +27,11 @@ elif test "$1" = "disable" -a -z "$2" ; then
 	exit 0
 fi
 
-if test "$NEED_ALTF_DIR" = 1; then
+# Without the Alt-F folder a service can't start, but status and stop must
+# still work: a service started before the folder went away (or one whose
+# program is in the firmware) has to be stoppable, e.g. by 'rcall stop' before
+# flashing, which can't free the extra image while such a service runs.
+if test "$NEED_ALTF_DIR" = 1 -a "$1" != "stop" -a "$1" != "status"; then
 	srva=$(basename $0); srv=${srva:3}
 	if ! aufs.sh -s >& /dev/null; then
 		logger -st $srv "Alt-F folder not yet available.\n\
@@ -177,7 +181,9 @@ requiredby() {
 		if test "$dep" = "$1"; then
 			exit 0 # don't stop services that marked themself as 'required'
 		fi
-		if rc$dep status >& /dev/null; then
+		# without our own RC_* settings: "RC_PIDFILE=x stop y" exports them, and
+		# $dep would check our pid file instead of its own
+		if (unset RC_PIDFILE RC_START_STOP RC_STOP_CMD; rc$dep status) >& /dev/null; then
 			echo \'$srv\' can\'t be stopped, it is needed by a running \'$dep\'.
 			exit 1
 		fi
@@ -190,8 +196,8 @@ requiredby() {
 stoprequired() {
 	name=$1; shift
 	for i in $*; do
-		if rc$i status >& /dev/null; then
-			rc$i stop >& /dev/null 
+		if (unset RC_PIDFILE RC_START_STOP RC_STOP_CMD; rc$i status) >& /dev/null; then
+			(unset RC_PIDFILE RC_START_STOP RC_STOP_CMD; rc$i stop) >& /dev/null
 		fi
 	done
 }
@@ -201,8 +207,8 @@ stoprequired() {
 excludedby() {
 	name=$1; shift
 	for i in $*; do
-		if rc$i status >& /dev/null; then
-			echo \'$name\' cant be started, as it conflicts with \'$i\', which is running.
+		if (unset RC_PIDFILE RC_START_STOP RC_STOP_CMD; rc$i status) >& /dev/null; then
+			(unset RC_PIDFILE RC_START_STOP RC_STOP_CMD; rc$i stop) >& /dev/null
 			exit 1
 		fi
 	done
