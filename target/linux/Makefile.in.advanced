@@ -308,7 +308,9 @@ KERNEL_EXTRA_VERSION:=$(strip $(subst ",,$(BR2_EXTRA_VERSION)))
 
 lxcf:	$(LINUX26_DIR)/.config
 
-$(LINUX26_DIR)/.config:	$(LINUX26_DIR)/.patched.board
+# the kernel config tools need bison, and package/Makefile.in points every bison
+# at the data of the host tree (BISON_PKGDATADIR): build that one first
+$(LINUX26_DIR)/.config:	$(LINUX26_DIR)/.patched.board | bison-host
 ifeq ($(BR2_PACKAGE_LINUX_USE_DEFCONFIG),y)
 	$(MAKE) $(LINUX26_MAKE_FLAGS) -C $(LINUX26_DIR) $(BOARD_NAME)_defconfig
 endif
