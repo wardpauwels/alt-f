@@ -1,5 +1,35 @@
 # Alt-F changelog
 
+## 2.0RC6 (in development)
+
+### Removed services
+
+- Removed deprecated, insecure or unmaintained services: pptpd (PPTP is
+  broken; use OpenVPN), polipo, CouchPotato (both instances), uShare,
+  fuppes, mt-daapd (use forked-daapd), shellinabox (use SSH) and netatalk
+  (Apple is removing AFP). Their settings pages are gone. Saved settings
+  that enable them have no effect after the upgrade.
+
+## 2.0RC5 (in development)
+
+### Fixes
+
+- `/etc/network/interfaces` was rewritten at every boot, so it was always
+  listed as changed since the last settings save.
+- The Firmware page could fail with "mounting aufs on / failed: Device or
+  resource busy" even with all services stopped. The extra image was kept
+  busy by the CA certificate update (an aufs pseudo-link), by mounted NTFS
+  disks, and by FTP sessions, which inetd kept restarting. The page now
+  releases these; NTFS disks stay unmounted until the reboot. Upgrading
+  from an earlier 2.0 release still needs this done by hand.
+
+### Build
+
+- `busybox` is downloaded from the buildroot mirror; busybox.net timed out
+  from GitHub's build machines.
+- GitHub Actions: the build container uses the runner's certificate list, so
+  downloads from sites with newer authorities work.
+
 ## 2.0RC4 (in development)
 
 ### Boot services
@@ -7,8 +37,10 @@
 - **Nearly every service started at boot.** When the executable bits lost
   with the source were restored, all init scripts got one, also those
   that Alt-F ships switched off (dnsmasq, a DNS and DHCP server, among
-  them). The original defaults are back. SSH (dropbear) is off by default
-  again: enable it in Services->Network.
+  them). The original defaults are back. The standalone dropbear service
+  is off by default again; SSH is still served through inetd. If your
+  saved settings don't have ssh enabled in inetd, enable dropbear (or
+  inetd's ssh) in Services->Network and save before upgrading.
 - **Settings saved by Alt-F 1.0** list the enabled services in an older
   format, which was ignored; they are enabled again when it is loaded.
   Settings saved by 2.0 keep the on/off state they were saved with.
@@ -48,6 +80,9 @@
 - Packages under `build/` no longer see the git repository of the tree, so
   local changes can't break the build of the host autoconf.
 - A clean tree builds Samba: the build PC's bison gets its own data files.
+- The target skeleton has `/sbin`, so packages installing there no longer
+  depend on another one creating it first.
+- GitHub Actions: the downloaded sources are cached again.
 
 ## 2.0RC3 (December 2026)
 

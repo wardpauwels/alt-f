@@ -67,7 +67,8 @@ Alt-F status page. To go to any other page you have to setup and confirm
 an administrative password. The 'root' user (the linux Administrator)
 password will be the same.
 
-SSH is off until you enable it in Services->Network (dropbear, or inetd's ssh).
+SSH is available by default, served on demand by inetd (Services->Network,
+inetd); the standalone dropbear service is off.
 
 You can then login using ssh and change the root password using the
 "passwd" command (telnet is disabled by default; it can be enabled in

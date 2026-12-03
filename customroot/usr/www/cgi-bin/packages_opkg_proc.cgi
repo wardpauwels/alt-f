@@ -66,7 +66,7 @@ move_opt() {
 		# stop installed running (or depended by) services installed under /Alt-F/opt
 		
 		tostop="owncloud tt-rss aria2web nzbgetweb" # relies on lighttpd
-		rctostop="rctwonky rcsyncthing rcpyload rcsabnzbd rcsickbeard rccouchpotato rccouchpotato2"
+		rctostop="rctwonky rcsyncthing rcpyload rcsabnzbd rcsickbeard"
 
 		for i in $rctostop; do
 			$i stop >& /dev/null
