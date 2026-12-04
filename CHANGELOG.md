@@ -7,6 +7,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.21] - unreleased
+
+### Added
+
+- `scripts/test/filebrowser.sh`: tests of the Folders page (files, upload,
+  trash, restore, retention and search) on a PC, without a NAS. Run it as root
+  on Linux or WSL.
+
 ## [2.0.0-rc.20] - unreleased
 
 ### Added
