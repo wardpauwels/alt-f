@@ -32,9 +32,6 @@ null::respawn:/usr/sbin/watch-inetd.sh
 # Generate random numbers and feed Linux's random device
 null::respawn:haveged -F
 
-# Logging junk
-#null::sysinit:/bin/touch /var/log/messages
-
 # Stuff to do before reboot/shutdown
 null::shutdown:/etc/init.d/rcE
 

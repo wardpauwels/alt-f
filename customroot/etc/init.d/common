@@ -368,7 +368,19 @@ restart() {
 		STOP_ARGS="--pidfile $RC_PIDFILE"
 		RC_START_STOP=""
 	fi
-	while start-stop-daemon -K -t -q $RC_START_STOP $STOP_ARGS; do usleep 200000; done
+	cnt=60
+	while start-stop-daemon -K -t -q $RC_START_STOP $STOP_ARGS; do
+		usleep 200000
+		cnt=$((cnt - 1))
+		if test $cnt = "0"; then
+			echo -n "FORCE "
+			start-stop-daemon -K -q -o -s 9 $RC_START_STOP $STOP_ARGS
+		elif test $cnt -le -30; then
+			# can't be killed: don't hang the caller
+			echo -n "GIVING UP "
+			break
+		fi
+	done
 	usleep 200000
 
 	sh $0 start
