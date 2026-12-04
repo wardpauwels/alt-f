@@ -110,6 +110,9 @@ ftp_rw() {
 rsync_list() { RSYNC_PASSWORD="$PW" $T rsync --port=8873 rsync://root@$H/ 2>&1 | grep -qv 'error'; }
 
 t_services() {
+	# the guest's volume is made by hand (no CreateDir step), so /home and the
+	# test user's home are missing; the real box gets both from the Users setup
+	guest "mkdir -p /mnt/md1/Users/$U && chown $U /mnt/md1/Users/$U; test -h /home || ln -s /mnt/md1/Users /home" > /dev/null
 	# these services are off by default
 	guest 'for s in dropbear vsftpd rsyncd; do rc$s status > /dev/null || rc$s start; done' > /dev/null
 	check "ssh: root login (dropbear)" ssh_cmd

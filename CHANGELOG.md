@@ -7,6 +7,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.19] - unreleased
+
+### Fixed
+
+- QEMU service test: creates the test user's home folder and the `/home` link
+  before the tests, as the Users setup step does on a box. Without them the
+  FTP login over TLS failed after PASS.
+
 ## [2.0.0-rc.18] - unreleased
 
 ### Fixed
