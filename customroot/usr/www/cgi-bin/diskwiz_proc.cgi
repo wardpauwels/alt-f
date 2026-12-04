@@ -372,9 +372,12 @@ create_fs() {
 # $1=linear|raid0|raid1|raid5, $2=partition number: 1 for swap, 2 for other
 create_raid() {
 	# other or degraded arrays might exist. Find first non used md number available
-	curdev=$(mdadm --examine --scan | sed -n 's|.*/dev/md/\(.\).*|\1|p')
+	# minors in use: running arrays (/proc/mdstat), and arrays found on disks, written
+	# both as /dev/mdN and as /dev/md/N. Match whole numbers, so 1 does not match 10.
+	curdev=$( (sed -n 's/^md\([0-9][0-9]*\) : .*/\1/p' /proc/mdstat
+		mdadm --examine --scan | sed -n 's|^ARRAY /dev/md/*\([0-9][0-9]*\).*|\1|p') | sort -un | tr '\n' ' ')
 	for dev in $(seq 0 9); do
-		if ! echo "$curdev" | grep -q $dev; then MD=md$dev; break; fi
+		if ! echo " $curdev" | grep -q " $dev "; then MD=md$dev; break; fi
 	done
 
 	pair1="missing"; pair2="missing"; spare=""

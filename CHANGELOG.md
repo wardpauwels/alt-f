@@ -7,6 +7,15 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.18] - unreleased
+
+### Fixed
+
+- Disk wizard, RAID: a new array no longer takes a minor number that another
+  array already uses. Arrays written as `/dev/mdN` were ignored, so `md0` could
+  be picked twice, and `1` matched `10`. Running arrays and arrays found on the
+  disks are both checked.
+
 ## [2.0.0-rc.17] - unreleased
 
 ### Fixed
