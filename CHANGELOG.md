@@ -7,6 +7,19 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.20] - unreleased
+
+### Added
+
+- Folders page (browse_dir.cgi): the files of each folder are listed under its
+  folders, with their size. Files can be uploaded (up to 100 MB; existing files
+  are not overwritten) and deleted.
+- Deleted folders and files move to a `.altf-trash` folder on the same disk
+  instead of being removed at once. The Trash and settings link lists them,
+  restores them, empties the trash, and sets the retention period (1, 7, 30,
+  90, 365 days, or never; the default is 30 days). A daily cron job removes the
+  items older than the retention period.
+
 ## [2.0.0-rc.19] - unreleased
 
 ### Fixed

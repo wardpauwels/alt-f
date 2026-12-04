@@ -98,58 +98,25 @@ elif test -n "$RenameDir"; then
 	#js_gotopage "$HTTP_REFERER"
 
 elif test -n "$DeleteDir"; then
-	if ! test -d "$wdir"; then
-		msg "Can't delete, folder\n   $wdir\ndoes not exists."
+	# the folder moves to the trash of its disk (issue #95), it is not deleted
+	# for good here: a rename is quick, so no progress is needed
+	c=$(fb_canon "$wdir" dir) || msg "$c"
+	dtop=$(fb_disk "$c")
+	if test "$c" = "$dtop"; then
+		msg "The root of a disk can't be deleted, delete its contents instead."
 	fi
-
-	html_header "Deleting \"$wdir\" folder"
-	busy_cursor_start
-	echo "<div id=\"calculating\">Calculating amount to Delete...</div>"
-	
-	src_sz=$(du -sm "$wdir" | cut -f1)
-	src_szt=$(m2g $src_sz)
-	src_mp=$(find_mp "$wdir")
-	fs_free=$(df -Pm "$src_mp" | awk '/\/mnt\//{print $4}')
-	
-	cat<<-EOF
-		<script type="text/javascript">
-			document.getElementById("calculating").innerHTML = '';
-		</script>		
-		<div id="ellapsed"></div>
-	EOF
-
-	terr=$(mktemp -t)
-	rm -rf "$wdir" 2> $terr &
-	bpid=$!
-	touch /tmp/folders_op.$bpid
-	
-	sleep_time=$(expr $src_sz \* 1000000 / 36000 / 100 + 1) # at 36GB/s gives 100 updates
-	#if test $sleep_time -lt 500000; then sleep_time=500000; fi
-	sleep_time=$((sleep_time < 500000 ? 500000 : sleep_time))
-	
-	while kill -0 $bpid >& /dev/null; do
-		op_free=$(df -Pm "$src_mp" | awk '/\/mnt\//{print $4}') 
-		op_rm=$((op_free - fs_free))
-		el=$((op_rm * 100 / (src_sz+1)))
-		echo $el > /tmp/folders_op.$bpid
-		cat<<-EOF
-		<script type="text/javascript">
-			document.getElementById("ellapsed").innerHTML = '$(drawbargraph $el $(m2g $op_rm)/$src_szt | tr "\n" " " )';
-		</script>
-		EOF
-		usleep $sleep_time
-	done
-	wait $bpid
-	st=$?
-
-	busy_cursor_end
-
-	res=$(cat $terr)
-	rm -f /tmp/folders_op.$bpid $terr
-	if test $st != 0; then
+	if fb_in_trash "$c"; then
+		msg "Items in the trash can't be deleted, use Empty trash."
+	fi
+	tdir="$dtop/$FB_TRASH/$(date +%s)-$$"
+	if ! res=$(mkdir -p "$tdir" 2>&1); then
+		msg "Can't move to the trash:\n\n $res"
+	fi
+	if ! res=$(mv "$c" "$tdir/data" 2>&1); then
+		rm -rf "$tdir"
 		msg "Deleting failed:\n\n $res"
 	fi
-
+	echo "$c" > "$tdir/from"
 	HTTP_REFERER=$(echo "$HTTP_REFERER" | sed 's|\&browse=.*$|\&browse='"$nbdir"'|g')
 	js_gotopage "$HTTP_REFERER"
 
