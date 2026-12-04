@@ -7,6 +7,18 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.22] - unreleased
+
+### Fixed
+
+- `restart()` in `init.d/common` no longer waits forever for a daemon that
+  does not stop: like `stop()`, it sends SIGKILL after about 12 s and gives up
+  after about 18 s more (issue #68).
+
+### Removed
+
+- The commented-out "Logging junk" entry of `/etc/inittab` (issue #80).
+
 ## [2.0.0-rc.21] - unreleased
 
 ### Added
