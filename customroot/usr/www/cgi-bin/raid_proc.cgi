@@ -248,7 +248,10 @@ elif test -n "$Add_part"; then
 	mdev="$Add_part"
 	rdev=$(eval echo \$rdev_$mdev)
 	res="$(mdadm /dev/$mdev --add /dev/$rdev 2>&1)"
-	if test $? != 0; then
+	rc=$?
+	# mdadm can refuse with a message and still exit 0 (e.g. "not performing
+	# --add"): look at its text too, so the refusal is shown and not lost
+	if test $rc != 0 || echo "$res" | grep -q '^mdadm: .*\(not performing\|fails\|cannot\|failed\)'; then
 		msg "Adding the $rdev partition to the $mdev RAID device failed:\n\n$res"
 	fi
 	
