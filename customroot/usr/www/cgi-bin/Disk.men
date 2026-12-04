@@ -3,3 +3,4 @@ Filesystems|diskmaint.cgi
 RAID|raid.cgi
 Partitioner|diskpart.cgi
 Wizard|diskwiz.cgi
+Folders|browse_dir.cgi?wind=no?browse=/mnt

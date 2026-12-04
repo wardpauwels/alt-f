@@ -354,6 +354,7 @@
 ./usr/sbin/recover
 ./usr/sbin/setlogcons
 ./usr/sbin/telnetd
+./usr/sbin/trash_purge.sh
 ./usr/sbin/ubi.sh
 ./usr/sbin/watch-inetd.sh
 ./usr/share
@@ -390,6 +391,7 @@
 ./usr/www/cgi-bin/entware_proc.cgi
 ./usr/www/cgi-bin/ffp.cgi
 ./usr/www/cgi-bin/ffp_proc.cgi
+./usr/www/cgi-bin/files_proc.cgi
 ./usr/www/cgi-bin/firmware2_proc.cgi
 ./usr/www/cgi-bin/firmware.cgi
 ./usr/www/cgi-bin/firmware_proc.cgi

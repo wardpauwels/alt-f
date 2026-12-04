@@ -17,6 +17,7 @@ building it.
   - [Disk details](#disk-details)
   - [RAID](#raid)
   - [Special folders](#special-folders)
+  - [File browser](#file-browser)
   - [Printers](#printers)
   - [Disk spindown](#disk-spindown)
   - [Front button](#front-button)
@@ -339,6 +340,26 @@ executables, are used instead.
 
 **Mostly, don't change or add anything in that directory**, or the box might
 crash.
+
+### File browser
+
+The Folders page (Disk menu) browses the mounted disks, lists the files of each
+folder with their size, and lets you:
+
+- **Search** the files and folders below the current folder, by name. At most 500
+  matches are shown.
+- **Upload** a file into the current folder, up to 100 MB. An existing file is not
+  overwritten.
+- **Delete** a file or folder. It moves to the `.altf-trash` folder on the same disk,
+  after a confirmation, and is not removed at once.
+
+**Trash and settings** lists the deleted items with their original location and
+expiry date. Each one can be restored, or the whole trash emptied. The retention
+period is 1, 7, 30, 90 or 365 days, or never; the default is 30 days. A daily cron
+job removes the items older than the retention period.
+
+Paths are checked by the server: a `..` component, or a symbolic link leading out of
+the disk, is refused, and only mounted disks under `/mnt` can be used.
 
 ### Printers
 

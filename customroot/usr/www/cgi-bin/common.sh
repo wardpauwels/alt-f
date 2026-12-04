@@ -188,6 +188,78 @@ trimspaces() {
 	echo "$*" | sed -n -e 's/^[[:blank:]]*//' -e 's/[[:blank:]]*$//p'
 }
 
+# File browser (files.cgi, issue #95). A deleted item moves to the trash folder
+# of its own disk: /mnt/<disk>/.altf-trash/<epoch>-<pid>/{data,from}, where
+# data is the item and from its original path. FB_TRASH_DAYS in misc.conf is
+# the retention period, 0 keeps the trash until it is emptied.
+FB_TRASH=.altf-trash
+
+# $1=path. Prints the disk folder (/mnt/<disk>) that holds the path. Returns 1,
+# with a message, when the path is not under /mnt/<disk> of a mounted disk or
+# has a '.' or '..' component.
+fb_disk() {
+	local p top
+	p=${1%/}
+	case "$p" in /mnt/?*) ;; *) echo "Only folders on mounted disks, under /mnt, are allowed."; return 1 ;; esac
+	case "$p/" in */./*|*/../*|*//*) echo "The path \"$1\" has an invalid component."; return 1 ;; esac
+	top=${p#/mnt/}
+	top=/mnt/${top%%/*}
+	if ! grep -q " $top " /proc/mounts; then
+		echo "\"$top\" is not a mounted disk."
+		return 1
+	fi
+	echo $top
+}
+
+# $1=path, $2=dir|item. Prints the canonical path, or returns 1 with a message.
+# A symbolic link leading out of the disk of the path is refused. With item,
+# the last component is not followed, so a link is handled as itself.
+fb_canon() {
+	local p top c
+	p=${1%/}
+	top=$(fb_disk "$p") || { echo "$top"; return 1; }
+	if test "$2" = item; then
+		if ! test -e "$p" -o -L "$p"; then
+			echo "\"$p\" does not exist."
+			return 1
+		fi
+		if ! c=$(readlink -f "$(dirname "$p")"); then
+			echo "\"$p\" does not exist."
+			return 1
+		fi
+		c="$c/$(basename "$p")"
+	else
+		if ! c=$(readlink -f "$p") || ! test -d "$c"; then
+			echo "\"$p\" is not an existing folder."
+			return 1
+		fi
+	fi
+	case "$c" in
+		"$top"|"$top"/*) ;;
+		*) echo "\"$p\" leads outside its disk, through a symbolic link."; return 1 ;;
+	esac
+	echo "$c"
+}
+
+# $1=canonical path. True when it is the trash folder or inside it.
+fb_in_trash() {
+	case "$1" in */$FB_TRASH|*/$FB_TRASH/*) return 0 ;; esac
+	return 1
+}
+
+# Installs the daily purge of the trash (/usr/sbin/trash_purge.sh) in the root
+# crontab, once, and starts cron if needed.
+fb_cron_install() {
+	local tf
+	if ! rccron status >& /dev/null; then rccron start >& /dev/null; fi
+	if crontab -l 2> /dev/null | grep -q trash_purge.sh; then return 0; fi
+	tf=$(mktemp)
+	crontab -l 2> /dev/null > $tf
+	echo "0 4 * * * /usr/sbin/trash_purge.sh #!# Alt-F cron" >> $tf
+	crontab $tf
+	rm -f $tf
+}
+
 # mainly for fstab usage, where spaces are '\040' coded
 path_escape() {
 	echo "$1" | sed 's/ /\\040/g'

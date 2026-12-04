@@ -95,6 +95,137 @@ flat() {
 	
 }
 
+# $1=bytes
+human_size() {
+	awk -v b="$1" 'BEGIN {
+		if (b < 1024) printf "%d B", b
+		else if (b < 1048576) printf "%.1f KB", b / 1024
+		else if (b < 1073741824) printf "%.1f MB", b / 1048576
+		else printf "%.2f GB", b / 1073741824 }'
+}
+
+# files of a folder, below its folder list, with Delete (to the trash),
+# Upload, Search and the Trash link. $1=folder
+files_table() {
+	local encdir top free
+	encdir=$(url_encode "$1")
+	top=$(fb_disk "$1") || return 0
+	echo "<p><strong>Files:</strong></p>"
+	echo "<table><tr><th align=left>File</th><th>Owner</th><th>Group</th><th>Permissions</th><th align=right>Size</th><th></th></tr>"
+	find "$1" -mindepth 1 -maxdepth 1 ! -type d ! -name "$FB_TRASH" 2> /dev/null | sort -d | while IFS= read -r i; do
+		tbn=$(http_encode "$(basename "$i")")
+		size=$(human_size "$(stat -c %s "$i" 2> /dev/null || echo 0)")
+		eval $(ls -ld "$i" | awk '{printf "user=%s; group=%s; perm=%s", $3, $4, substr($1,2)}')
+		echo "<tr><td>&emsp;${tbn}</td><td>$user</td><td>$group</td><td class=\"monospace\">$perm</td><td align=right>$size</td>
+			<td><form method=post action=/cgi-bin/files_proc.cgi onsubmit=\"return deleteask_file()\">
+			<input type=hidden name=op value=delete>
+			<input type=hidden name=dir value=\"$encdir\">
+			<input type=hidden name=path value=\"$(url_encode "$i")\">
+			<input type=submit value=Delete></form></td></tr>"
+	done
+	echo "</table>"
+
+	free=$(df -Pm "$top" | awk 'NR==2{print $4}')
+	echo "<p>Free on this disk: $(human_size $((free * 1048576)))</p>"
+	echo "<form method=post enctype=\"multipart/form-data\" action=\"/cgi-bin/files_proc.cgi?op=upload&dir=$encdir\" onsubmit=\"return upload_check(this)\">
+		<strong>Upload a file here:</strong> <input type=file name=upfile>
+		<input type=submit value=Upload>
+		<br>Files up to 100 MB. Existing files are not overwritten.
+		</form>"
+	echo "<form method=get action=/cgi-bin/browse_dir.cgi>
+		<input type=hidden name=view value=trash>
+		<input type=hidden name=browse value=\"$(http_encode "$1")\">
+		<input type=submit value=\"Trash and settings\">
+		</form>"
+	echo "<script type=\"text/javascript\">
+		function deleteask_file() { return confirm(\"Move this file to the trash?\n\nIt is kept there for the retention period, see Trash and settings.\") }
+		function upload_check(f) {
+			var file = f.upfile.files[0]
+			if (!file) { alert(\"Select a file to upload.\"); return false }
+			f.action = f.action + \"&name=\" + encodeURIComponent(file.name)
+			return true
+		}
+		</script>"
+}
+
+# names below folder $1 that contain $2, at most 500, the trash is skipped.
+# The name is escaped, so * ? [ and \ in it match only themselves.
+search_table() {
+	local pat matches n
+	pat=$(printf '%s' "$2" | sed 's/[][*?\\]/\\&/g')
+	matches=$(find "$1" \( -name "$FB_TRASH" \) -prune -o -iname "*$pat*" -print 2> /dev/null | sort -d | head -n 500)
+	echo "<p><strong>Search results for \"$(http_encode "$2")\":</strong></p>"
+	echo "<table><tr><th align=left>Name</th><th align=left>Folder</th></tr>"
+	if test -z "$matches"; then
+		echo "<tr><td colspan=2>Nothing found.</td></tr>"
+	fi
+	echo "$matches" | while IFS= read -r i; do
+		test -n "$i" || continue
+		if test -d "$i"; then
+			name="<a class=\"nodecor\" href=\"/cgi-bin/browse_dir.cgi?browse=$(url_encode "$i")\">$(http_encode "$(basename "$i")")/</a>"
+		else
+			name="$(http_encode "$(basename "$i")")"
+		fi
+		echo "<tr><td>$name</td><td><a class=\"nodecor\" href=\"/cgi-bin/browse_dir.cgi?browse=$(url_encode "$(dirname "$i")")\">$(http_encode "$(dirname "$i")")</a></td></tr>"
+	done
+	n=$(echo "$matches" | grep -c .)
+	if test "$n" -ge 500; then
+		echo "<tr><td colspan=2>The first 500 matches are shown, refine the search.</td></tr>"
+	fi
+	echo "</table>"
+}
+
+# the trash of the disk of $1, restore and empty, and the retention setting
+trash_table() {
+	local encdir top days opt label sel bn ts from when expires id
+	encdir=$(url_encode "$1")
+	top=$(fb_disk "$1") || return 0
+	days=${FB_TRASH_DAYS:-30}
+	echo "<h3>Trash of $(http_encode "$top")</h3>"
+	echo "<table><tr><th align=left>Deleted</th><th align=left>Expires</th><th align=left>Original location</th><th></th></tr>"
+	for id in "$top/$FB_TRASH"/*-*; do
+		if ! test -d "$id" -a -f "$id/from" -a -d "$id/data"; then continue; fi
+		bn=${id##*/}
+		ts=${bn%%-*}
+		if ! isint "$ts"; then continue; fi
+		from=$(cat "$id/from")
+		when=$(date -d "@$ts" "+%F %R")
+		if test "$days" -eq 0; then
+			expires="never"
+		else
+			expires=$(date -d "@$((ts + days * 86400))" "+%F %R")
+		fi
+		echo "<tr><td>$when</td><td>$expires</td><td>$(http_encode "$from")</td><td>
+			<form method=post action=/cgi-bin/files_proc.cgi>
+			<input type=hidden name=op value=restore>
+			<input type=hidden name=dir value=\"$encdir\">
+			<input type=hidden name=id value=\"$bn\">
+			<input type=submit value=Restore></form></td></tr>"
+	done
+	echo "</table>"
+
+	echo "<form method=post action=/cgi-bin/files_proc.cgi onsubmit=\"return confirm('Empty the trash of this disk? All its items are deleted for good.')\">
+		<input type=hidden name=op value=empty>
+		<input type=hidden name=dir value=\"$encdir\">
+		<input type=submit value=\"Empty trash now\"></form>"
+
+	echo "<form method=post action=/cgi-bin/files_proc.cgi>
+		<input type=hidden name=op value=retention>
+		<input type=hidden name=dir value=\"$encdir\">
+		Keep deleted items in the trash for: <select name=days>"
+	for opt in 1 7 30 90 365 0; do
+		case "$opt" in
+			0) label="never (until emptied)" ;;
+			1) label="1 day" ;;
+			*) label="$opt days" ;;
+		esac
+		sel=""
+		if test "$opt" = "$days"; then sel=selected; fi
+		echo "<option value=$opt $sel>$label</option>"
+	done
+	echo "</select> <input type=submit value=Save></form>"
+}
+
 . common.sh
 check_cookie
 
@@ -299,4 +430,22 @@ else
 	flat "$browse"
 fi
 
-echo "</table></body></html>"
+echo "</table>"
+
+if test -z "$id" -a -n "$browse" -a "$browse" != /mnt; then
+	if test "$view" = trash; then
+		trash_table "$browse"
+	else
+		echo "<form method=get action=/cgi-bin/browse_dir.cgi>
+			<input type=hidden name=browse value=\"$(http_encode "$browse")\">
+			Search this folder and below: <input type=text name=q size=30 value=\"$(http_encode "$(httpd -d "$q")")\">
+			<input type=submit value=Search></form>"
+		if test -n "$q"; then
+			search_table "$browse" "$(httpd -d "$q")"
+		else
+			files_table "$browse"
+		fi
+	fi
+fi
+
+echo "</body></html>"
