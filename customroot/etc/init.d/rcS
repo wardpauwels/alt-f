@@ -367,7 +367,7 @@ else
 	else
 		ifconfig eth0 up
 		sleep 3
-		udhcpc -Sfqns /dev/null -x hostname:$(hostname)
+		udhcpc -Sfqns /dev/null
 		if test $? = 0; then
 			logger -st rcS "IP from dhcp server"
 			cip="dhcp"
