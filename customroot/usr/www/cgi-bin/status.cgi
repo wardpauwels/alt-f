@@ -334,9 +334,10 @@ raid_st() {
 				if test "$act" != "idle"; then
 					act="<span class=\"red\"> $act </span>"
 					if test "$scompl" != "delayed"; then
-						compl=$(drawbargraph $(echo $scompl | awk '{printf "%d", $1 * 100 / $3}'))
+						# no total yet (md reports "none") or no speed yet: awk would divide by zero
+						compl=$(drawbargraph $(echo $scompl | awk '{ if ($3+0 > 0) printf "%d", $1 * 100 / $3; else print 0 }'))
 						speed=$(cat /sys/block/$mdev/md/sync_speed)
-						exp=$(echo $scompl | awk '{printf "%.1fmin", ($3 - $1) * 512 / 1000 / '$speed' / 60}' 2> /dev/null)
+						exp=$(echo $scompl | awk -v s="$speed" '{ if (s+0 > 0 && $3+0 > 0) printf "%.1fmin", ($3 - $1) * 512 / 1000 / s / 60; else print "unknown" }' 2> /dev/null)
 					else
 						compl=$(drawbargraph 0)
 						exp="delayed"
