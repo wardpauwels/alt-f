@@ -7,6 +7,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.15] - unreleased
+
+### Security
+
+- The fallback inetd configuration no longer enables telnet, which sends the
+  administrator password in clear text. Telnet stays available by uncommenting
+  its line in `/etc/inetd.conf`.
+
 ## [2.0.0-rc.14] - unreleased
 
 ### Fixed
