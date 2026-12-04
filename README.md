@@ -343,7 +343,7 @@ crash.
 
 ### File browser
 
-The Folders page (Setup menu) browses the mounted disks, lists the files of each
+The Folders page (Disk menu) browses the mounted disks, lists the files of each
 folder with their size, and lets you:
 
 - **Search** the files and folders below the current folder, by name. At most 500
