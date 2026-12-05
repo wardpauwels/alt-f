@@ -90,7 +90,9 @@ cmd() {
 		if tail -n +$((n+1)) $W/serial.log | grep -qa "^$tag [0-9]"; then break; fi
 		sleep 1
 	done
-	tail -n +$((n+2)) $W/serial.log | tr -d '\r' | sed "/^$tag /q"
+	# stop at the result line "$tag <status>", not at a wrapped echo of the
+	# command that happens to start with "$tag $?"
+	tail -n +$((n+2)) $W/serial.log | tr -d '\r' | sed "/^$tag [0-9]/q"
 }
 
 case "${1:-}" in

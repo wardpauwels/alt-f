@@ -138,9 +138,10 @@ setup_wizard_off() {
 	return 1
 }
 # a new emulator folder has blank disks: format sdb only if blkid finds nothing
-# on it, and mount it where the box mounts its disks
+# on it, and mount it where the box mounts its disks ("-t ext4" loads the
+# module, which a plain mount does not on a box that never mounted ext4)
 setup_disk() {
-	CMD_TIMEOUT=300 guest 'grep -q "^/dev/sdb " /proc/mounts || { test -n "$(blkid /dev/sdb)" || mke2fs -q -m 0 -T ext4 /dev/sdb; mkdir -p /mnt/sdb && mount /dev/sdb /mnt/sdb; }; grep -q "^/dev/sdb /mnt/sdb " /proc/mounts && echo SETUP-"OK"' | grep -q '^SETUP-OK'
+	CMD_TIMEOUT=300 guest 'grep -q "^/dev/sdb " /proc/mounts || { test -n "$(blkid /dev/sdb)" || mke2fs -q -m 0 -T ext4 /dev/sdb; mkdir -p /mnt/sdb && mount -t ext4 /dev/sdb /mnt/sdb; }; grep -q "^/dev/sdb /mnt/sdb " /proc/mounts && echo SETUP-"OK"' | grep -q '^SETUP-OK'
 }
 setup_dirs() {
 	web_post newuser_proc.cgi -H "Referer: $WEB/cgi-bin/newuser.cgi" --data "create_dir=CreateDir&part=sdb" > /dev/null

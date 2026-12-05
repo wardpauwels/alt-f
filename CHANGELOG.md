@@ -16,6 +16,9 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   filesystem and mounts it. The success checks can no longer be satisfied by
   the serial console's echo of the command. Test tooling only; not part of the
   firmware image.
+- `scripts/qemu-boot-test.sh cmd` could cut off a command's output when the
+  console wrapped the echoed command right before the end marker, which
+  reported a successful command as failed.
 
 ## [2.0.0-rc.26] - unreleased
 
