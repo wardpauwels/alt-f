@@ -5,6 +5,9 @@
 #
 #   scripts/qemu-svc-test.sh [test ...]     default: all tests, in order
 #
+# Tests: setup web pages services. 'setup' prepares the box (first-login wizard
+# off, folders on /dev/sdb, test user, settings saved); the others rely on it.
+#
 # Uses the test password $PW (set on the first web login if the box has none).
 set -u
 H=127.0.0.1
@@ -109,10 +112,41 @@ ftp_rw() {
 }
 rsync_list() { RSYNC_PASSWORD="$PW" $T rsync --port=8873 rsync://root@$H/ 2>&1 | grep -qv 'error'; }
 
+t_setup() {
+	# The first-login wizard (host, time, disks, users, packages, save) is not driven
+	# here: the emulated box has two plain ext4 disks (no RAID). The setup the tests
+	# need is done directly: the Users and Public folders on sdb, the test user,
+	# and the settings saved to flash, so the box is no longer in first-boot state.
+	check "setup: web login" web_login
+	check "setup: first-login wizard off" setup_wizard_off
+	check "setup: Users and Public folders on sdb" setup_dirs
+	check "setup: test user $U" setup_user
+	check "setup: settings saved to flash" setup_save
+}
+# while /tmp/firstboot exists every page redirects (303) to the wizard. Retried:
+# the first command sent to a freshly booted serial console can be lost.
+setup_wizard_off() {
+	local i
+	for i in 1 2 3; do
+		guest 'rm -f /tmp/firstboot; test ! -e /tmp/firstboot && echo SETUP-OK' | grep -q '^SETUP-OK' && return 0
+		sleep 5
+	done
+	return 1
+}
+setup_dirs() {
+	web_post newuser_proc.cgi -H "Referer: $WEB/cgi-bin/newuser.cgi" --data "create_dir=CreateDir&part=sdb" > /dev/null
+	guest 'test -d /mnt/sdb/Public/RW && test -d /mnt/sdb/Users && echo SETUP-OK' | grep -q '^SETUP-OK'
+}
+setup_user() {
+	web_post newuser_proc.cgi -H "Referer: $WEB/cgi-bin/newuser.cgi" --data "submit=Submit&uname=$U&nick=$U&pass=$UPW&passa=$UPW&uid=1000&gid=100" > /dev/null
+	guest "id $U && test -d /mnt/sdb/Users/$U && echo SETUP-OK" | grep -q '^SETUP-OK'
+}
+setup_save() {
+	web_post settings_proc.cgi --data "action=SaveSettings" > /dev/null
+	guest 'test -n "$(loadsave_settings -ls)" && echo SETUP-OK' | grep -q '^SETUP-OK'
+}
+
 t_services() {
-	# the guest's volume is made by hand (no CreateDir step), so /home and the
-	# test user's home are missing; the real box gets both from the Users setup
-	guest "mkdir -p /mnt/md1/Users/$U && chown $U /mnt/md1/Users/$U; test -h /home || ln -s /mnt/md1/Users /home" > /dev/null
 	# these services are off by default
 	guest 'for s in dropbear vsftpd rsyncd; do rc$s status > /dev/null || rc$s start; done' > /dev/null
 	check "ssh: root login (dropbear)" ssh_cmd
@@ -128,7 +162,7 @@ t_services() {
 }
 
 main() {
-	local tests=${*:-web pages services}
+	local tests=${*:-setup web pages services}
 	for t in $tests; do echo "=== $t"; t_$t; done
 	echo; echo "passed: $pass, failed: $fail"
 	[ $fail -gt 0 ] && echo -e "failed:$failed"
