@@ -362,6 +362,7 @@
 ./usr/share/udhcpc
 ./usr/share/udhcpc/default.script
 ./usr/www
+./usr/www/apple-touch-icon.png
 ./usr/www/backup_hlp.html
 ./usr/www/cgi-bin
 ./usr/www/cgi-bin/about.cgi
@@ -462,9 +463,12 @@
 ./usr/www/help.png
 ./usr/www/host_hlp.html
 ./usr/www/hosts_hlp.html
+./usr/www/icon-192.png
+./usr/www/icon-512.png
 ./usr/www/index.html
 ./usr/www/inetd_hlp.html
 ./usr/www/login_hlp.html
+./usr/www/manifest.json
 ./usr/www/net_services_hlp.html
 ./usr/www/newuser_hlp.html
 ./usr/www/packages_ipkg_hlp.html
