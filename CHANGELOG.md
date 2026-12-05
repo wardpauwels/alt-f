@@ -7,6 +7,19 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.25] - unreleased
+
+### Fixed
+
+- `scripts/qemu-svc-test.sh` failed every protected web page on a freshly
+  booted box, which was still in the first-login wizard. A new `setup` step,
+  run first, turns the wizard off, creates the Users and Public folders on the
+  second emulated disk and the test user, and saves the settings to flash.
+  It replaces the folders made by hand under `/mnt/md1`. It is test tooling
+  only and is not part of the firmware image.
+- `scripts/qemu-boot-test.sh` and `scripts/qemu-svc-test.sh` are executable,
+  as their usage lines expect.
+
 ## [2.0.0-rc.24] - unreleased
 
 ### Added
