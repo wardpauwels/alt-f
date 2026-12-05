@@ -7,6 +7,16 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.27] - unreleased
+
+### Fixed
+
+- `scripts/qemu-svc-test.sh`: the `setup` step failed in a new emulator folder,
+  whose disks are blank. It now formats `/dev/sdb` as ext4 when it holds no
+  filesystem and mounts it. The success checks can no longer be satisfied by
+  the serial console's echo of the command. Test tooling only; not part of the
+  firmware image.
+
 ## [2.0.0-rc.26] - unreleased
 
 ### Added

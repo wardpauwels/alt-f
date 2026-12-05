@@ -6,7 +6,8 @@
 #   scripts/qemu-svc-test.sh [test ...]     default: all tests, in order
 #
 # Tests: setup web pages services. 'setup' prepares the box (first-login wizard
-# off, folders on /dev/sdb, test user, settings saved); the others rely on it.
+# off, /dev/sdb formatted if blank, folders on it, test user, settings saved);
+# the others rely on it.
 #
 # Uses the test password $PW (set on the first web login if the box has none).
 set -u
@@ -119,31 +120,39 @@ t_setup() {
 	# and the settings saved to flash, so the box is no longer in first-boot state.
 	check "setup: web login" web_login
 	check "setup: first-login wizard off" setup_wizard_off
+	check "setup: filesystem on sdb mounted" setup_disk
 	check "setup: Users and Public folders on sdb" setup_dirs
 	check "setup: test user $U" setup_user
 	check "setup: settings saved to flash" setup_save
 }
+# The success marker is written SETUP-"OK" in the guest commands: the serial
+# console echoes a command, wrapped, and the echo must not look like the result.
 # while /tmp/firstboot exists every page redirects (303) to the wizard. Retried:
 # the first command sent to a freshly booted serial console can be lost.
 setup_wizard_off() {
 	local i
 	for i in 1 2 3; do
-		guest 'rm -f /tmp/firstboot; test ! -e /tmp/firstboot && echo SETUP-OK' | grep -q '^SETUP-OK' && return 0
+		guest 'rm -f /tmp/firstboot; test ! -e /tmp/firstboot && echo SETUP-"OK"' | grep -q '^SETUP-OK' && return 0
 		sleep 5
 	done
 	return 1
 }
+# a new emulator folder has blank disks: format sdb only if blkid finds nothing
+# on it, and mount it where the box mounts its disks
+setup_disk() {
+	CMD_TIMEOUT=300 guest 'grep -q "^/dev/sdb " /proc/mounts || { test -n "$(blkid /dev/sdb)" || mke2fs -q -m 0 -T ext4 /dev/sdb; mkdir -p /mnt/sdb && mount /dev/sdb /mnt/sdb; }; grep -q "^/dev/sdb /mnt/sdb " /proc/mounts && echo SETUP-"OK"' | grep -q '^SETUP-OK'
+}
 setup_dirs() {
 	web_post newuser_proc.cgi -H "Referer: $WEB/cgi-bin/newuser.cgi" --data "create_dir=CreateDir&part=sdb" > /dev/null
-	guest 'test -d /mnt/sdb/Public/RW && test -d /mnt/sdb/Users && echo SETUP-OK' | grep -q '^SETUP-OK'
+	guest 'test -d /mnt/sdb/Public/RW && test -d /mnt/sdb/Users && echo SETUP-"OK"' | grep -q '^SETUP-OK'
 }
 setup_user() {
 	web_post newuser_proc.cgi -H "Referer: $WEB/cgi-bin/newuser.cgi" --data "submit=Submit&uname=$U&nick=$U&pass=$UPW&passa=$UPW&uid=1000&gid=100" > /dev/null
-	guest "id $U && test -d /mnt/sdb/Users/$U && echo SETUP-OK" | grep -q '^SETUP-OK'
+	guest "id $U && test -d /mnt/sdb/Users/$U && echo SETUP-\"OK\"" | grep -q '^SETUP-OK'
 }
 setup_save() {
 	web_post settings_proc.cgi --data "action=SaveSettings" > /dev/null
-	guest 'test -n "$(loadsave_settings -ls)" && echo SETUP-OK' | grep -q '^SETUP-OK'
+	guest 'test -n "$(loadsave_settings -ls)" && echo SETUP-"OK"' | grep -q '^SETUP-OK'
 }
 
 t_services() {
