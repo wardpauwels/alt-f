@@ -25,7 +25,8 @@
 # controller (disks are SCSI here), mv643xx ethernet, LEDs, buttons, fan, MCU.
 #
 # Needs: qemu-system-arm, squashfs-tools, a finished build with mkinitramfs.sh
-# run, and the QEMU kernel built with its modules installed in $KDIR/mods.
+# run (or a firmware .bin, see scripts/qemu-prepare.sh), and the QEMU kernel built with
+# its modules installed in $KDIR/mods (scripts/qemu-prepare.sh kernel).
 set -u
 SRC=${ALTF_SRC:-$(cd "$(dirname "$0")/.." && pwd)}
 BIN=$SRC/build/binaries/dns325

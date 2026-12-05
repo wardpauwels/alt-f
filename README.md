@@ -474,6 +474,10 @@ settings flash). `qemu-svc-test.sh` tests the web interface, every page,
 ssh/sftp, Samba, ftp over TLS and rsync from the host. Both are run as
 root on the build host; see the top of each script.
 
+Without a local firmware build, `scripts/qemu-prepare.sh kernel` builds the
+QEMU kernel and `scripts/qemu-prepare.sh images Alt-F-*.bin` takes the images
+out of a firmware file, for example the artifact of the CI Firmware build.
+
 `scripts/webtest-wsl.sh` runs only the web interface under qemu-user, which
 is quicker for web page work.
 

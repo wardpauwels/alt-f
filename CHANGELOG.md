@@ -7,6 +7,16 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.24] - unreleased
+
+### Added
+
+- `scripts/qemu-prepare.sh`: builds the QEMU test kernel (the firmware's
+  6.12.120 kernel, patches and config plus the `versatilepb` drivers) and
+  takes the base and extra images out of a firmware `.bin`, such as the CI
+  artifact, so `qemu-boot-test.sh` can run without a local firmware build.
+  It is test tooling only and is not part of the firmware image.
+
 ## [2.0.0-rc.23] - unreleased
 
 ### Fixed
