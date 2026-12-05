@@ -7,6 +7,16 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.26] - unreleased
+
+### Added
+
+- The web UI can be added to a home screen as a web app. The index page and
+  the shared page header link a web app manifest (`manifest.json`), icons
+  (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) and the Apple
+  web-app and theme-color meta tags. The service worker is not included, so
+  nothing is cached offline.
+
 ## [2.0.0-rc.25] - unreleased
 
 ### Fixed

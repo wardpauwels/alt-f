@@ -476,6 +476,11 @@ html_header() {
 <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\">
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
 <link rel=\"icon\" type=\"image/png\" href=\"../dns-323.png\">
+<link rel=\"manifest\" href=\"../manifest.json\">
+<link rel=\"apple-touch-icon\" href=\"../apple-touch-icon.png\">
+<meta name=\"theme-color\" content=\"#1e2a38\">
+<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">
+<meta name=\"apple-mobile-web-app-title\" content=\"ALT-F\">
 <style type=\"text/css\">
 $LOCAL_STYLE
 html { height: 100%; }
@@ -936,7 +941,12 @@ write_header() {
 <head profile="http://www.w3.org/2005/10/profile">
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" href="../dns-323.png">'
+<link rel="icon" type="image/png" href="../dns-323.png">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#1e2a38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ALT-F">'
 
 	if settings_changed; then
 		warn_tt="The following files have changed since the last save:<br>$(loadsave_settings -lc | sed -n 's/ /<br>/gp')"
