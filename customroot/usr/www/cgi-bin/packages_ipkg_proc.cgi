@@ -16,7 +16,7 @@ IPKGDIR=/usr/lib/ipkg
 #set -x
 
 change_feeds() {
-	sed -ir '/^src |#!#src /d' $CONFF
+	sed -i '/^src /d; /^#!#src /d' $CONFF
 	for i in $(seq $nfeeds -1 1); do
 		eval $(echo label="\$lbl_$i")
 		if test -z "$label"; then label="feed_$i"; fi

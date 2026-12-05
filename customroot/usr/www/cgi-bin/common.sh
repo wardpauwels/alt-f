@@ -729,8 +729,14 @@ check_cookie() {
 	html_header
 	cat<<-EOF
 		<script type="text/javascript">
-			parent.frames.content.location.assign("/cgi-bin/login.cgi?$REQUEST_URI")
-			parent.frames.nav.location.assign("/cgi-bin/index.cgi")
+			// a page opened outside the frameset (e.g. bookmarked) has no
+			// "content" and "nav" frames: load the login page in the window
+			var c = parent.frames.content, n = parent.frames.nav
+			if (c && n) {
+				c.location.assign("/cgi-bin/login.cgi?$REQUEST_URI")
+				n.location.assign("/cgi-bin/index.cgi")
+			} else
+				window.location.assign("/cgi-bin/login.cgi?$REQUEST_URI")
 		</script></body></html>
 	EOF
 	exit 0

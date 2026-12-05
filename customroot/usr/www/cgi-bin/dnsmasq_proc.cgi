@@ -14,12 +14,30 @@ CONF_NTP=/etc/ntp.conf
 if test -n "$Submit"; then
 	if test -z "$high_rg" -o -z "$low_rg" -o -z "$glease"; then
 		msg "Ip start, IP end and Lease all must be specified"
-	elif ! $(checkip $high_rg); then
-		msg "The start IP must be in the form x.x.x.x, where x is greater than 0 and lower then 255."
 	elif ! $(checkip $low_rg); then
-		msg "The end IP must be in the form x.x.x.x, where x x is greater than 0 and lower then 255."
+		msg "The start IP must be in the form x.x.x.x, where x is greater than 0 and lower then 255."
+	elif ! $(checkip $high_rg); then
+		msg "The end IP must be in the form x.x.x.x, where x is greater than 0 and lower then 255."
 	elif ! $(echo $glease | grep -q -e '^[0-9]\{1,3\}[mh]\?$'); then
 		msg "Lease time must be an integer specifying seconds, minutes (20m), or hours (3h)"
+	fi
+
+	# the range must be in the box's network, whatever its netmask (issue #54)
+	hostip=$(hostname -i | cut -d" " -f1)
+	netmask=$(ifconfig eth0 | awk '/inet addr/ { print substr($4, 6) }')
+	if test -n "$hostip" -a -n "$netmask"; then
+		hnet=$(ipcalc -n $hostip $netmask | cut -d= -f2)
+		for i in $low_rg $high_rg; do
+			if test "$(ipcalc -n $i $netmask | cut -d= -f2)" != "$hnet"; then
+				msg "The IP $i is not in the box network, $hnet/$netmask."
+			fi
+		done
+	fi
+	if ! echo "$low_rg $high_rg" | awk -F'[. ]' '{
+			l = (($1 * 256 + $2) * 256 + $3) * 256 + $4
+			h = (($5 * 256 + $6) * 256 + $7) * 256 + $8
+			exit (l <= h) ? 0 : 1 }'; then
+		msg "The start IP must not be greater than the end IP."
 	fi
 
 	sed -i '/^dhcp-range=/d' $CONF_F
