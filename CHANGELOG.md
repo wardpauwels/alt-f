@@ -7,7 +7,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## [2.0.0-rc.23] - unreleased
+## [2.0.0-rc.24] - unreleased
 
 ### Added
 
@@ -16,6 +16,33 @@ request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
   takes the base and extra images out of a firmware `.bin`, such as the CI
   artifact, so `qemu-boot-test.sh` can run without a local firmware build.
   It is test tooling only and is not part of the firmware image.
+
+## [2.0.0-rc.23] - unreleased
+
+### Fixed
+
+- Web pages opened outside the frameset (e.g. a bookmarked page) now go to
+  the login page when the session expired, instead of a script error
+  (issue #24).
+- backup: the oldest backups beyond the configured number are removed again
+  (the cleanup read an unset folder name), and the log says whether a backup
+  completed or finished with errors; a failed backup exits with an error
+  (issue #33).
+- Folders page: renaming a folder whose parent path has spaces returns to the
+  right folder (issue #39).
+- DHCP server page: the error messages for the start and end IPs were
+  swapped; the range must now be in the box's network, for any netmask, and
+  the start IP must not be greater than the end IP (issue #54).
+- ipkg: saving the feeds on the Packages page no longer leaves the old feed
+  lines in `/etc/ipkg.conf` and a stray `/etc/ipkg.confr` file.
+- ipkg: installing ipkg found no version in the feed's Packages file (a sed
+  syntax error), and an `ipkg.conf` inherited from an older installation
+  without a working feed falls back to the firmware's default feeds, kept in
+  `/etc/ipkg.conf.default` (issue #78).
+- `ipkg -repair` wrote the repaired status to a misspelled, empty file name.
+- sysctrl (DNS-323 A1/B1): within the fan-off temperature hysteresis a
+  running fan follows the temperature instead of keeping its speed (issue
+  #89).
 
 ## [2.0.0-rc.22] - unreleased
 

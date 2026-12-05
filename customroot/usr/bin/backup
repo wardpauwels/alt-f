@@ -71,13 +71,15 @@ exclusive() {
 	unlock
 }
 
+# keep the newest $nlogs backups of $destname (the current directory)
 clean_logs() {
-	clogs=$(find $ddname -maxdepth 1 -type d | wc -l)
-	while test "$((clogs - 1))" -gt "$nlogs"; do
+	clogs=$(ls | grep -c '^....-..-.._..-..-..$')
+	while test "$clogs" -gt "$nlogs"; do
+		last=$(ls | grep '^....-..-.._..-..-..$' | head -1)
+		if test -z "$last"; then break; fi
+		logger -st backup "Backup $id has $clogs backups ($nlogs configured), removing the oldest, $last"
+		rm -rf "$last" "${last}.log"
 		clogs=$((clogs-1))
-		last=$(ls $ddname | grep '^....-..-.._..-..-..$' | head -1)
-		logger -st backup "Backup $id with $clogs backups ($nlogs configured), removing oldest $last"
-		rm -rf "$last" "${last}.log" 
 	done
 }
 
@@ -175,18 +177,16 @@ do_backup() {
 
 	ln -sf "$date" current
 	echo "$res"
-	logger -st backup "Backup $id finished at $(date)"
-	if test $nlogs -gt 0; then clean_logs; fi
+	if test $st = 0; then
+		logger -st backup "Backup $id completed at $(date)"
+	else
+		logger -st backup "Backup $id finished with errors (err=$st) at $(date)"
+	fi
+	if test "$nlogs" -gt 0; then clean_logs; fi
+	return $st
 }
 
 dir_backup() {
-	if test "$type" = "FTP" -o "$type" = "HTTP"; then
-		ddname=$(dirname $srcpath)
-	elif test "$type" = "NFS" -o "$type" = "CIFS"; then
-		dname=$(echo "${srcpath}" | cut -d"/" -f2- | tr -s "/ " "_")	
-		ddname="$dstpath/$dname"
-	fi
-
 	if ! test -d "$srcpath"; then
 		msg="$srcpath does not exists, exiting."
 		error "$msg"

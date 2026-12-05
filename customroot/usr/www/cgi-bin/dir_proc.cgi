@@ -94,7 +94,7 @@ elif test -n "$RenameDir"; then
 		msg "Renaming failed:\n\n $res"
 	fi
 	
-	HTTP_REFERER=$(echo "$HTTP_REFERER" | sed 's|\&browse=.*$|\&browse='"$bdir"'|g')
+	HTTP_REFERER=$(echo "$HTTP_REFERER" | sed 's|\&browse=.*$|\&browse='"$nbdir"'|g')
 	#js_gotopage "$HTTP_REFERER"
 
 elif test -n "$DeleteDir"; then

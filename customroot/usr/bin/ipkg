@@ -103,32 +103,46 @@ download_extract() {
 		mv /tmp/$IPKG $TMPD
 		local="yes"
 	else
-		while read type name feed; do
-			if test "$type" != "src" -o -z "$feed"; then continue; fi
-			host=$(echo $feed | sed -n 's|.*://\([^/]*\).*|\1|p')
-			echo -n "Trying $host... "
-			if ! nslookup $host >& /dev/null; then
-				echo "fail, no such host."
-				continue
+		IPKG=""
+		for conf in $CONFF $CONFF.default; do
+			if ! test -f $conf; then continue; fi
+			if test "$conf" != "$CONFF"; then
+				echo "No working feed in $CONFF, trying the firmware's default feeds."
 			fi
-			if ! wget -q $feed/Packages -P $TMPD; then
-				echo "fail, no Packages file."
-				continue
-			fi
-			if ! grep -q 'Package:[[:space:]]*ipkg' $TMPD/Packages; then
-				rm $TMPD/Packages
-				echo "fail, not a ipkg file."
-				continue
-			fi
-			version=$(sed -n '/Package:[[:space:]]*ipkg/,/Package:/s/Version:[[:space:]]*\(.*\)/\1/p}' $TMPD/Packages)
-			if ! wget -q -P $TMPD $feed/ipkg_${version}_arm.ipk; then
-				rm $TMPD/Packages
-				echo "fail, no ipkg_${version}_arm.ipk file."
-				continue
-			fi
-			IPKG=ipkg_${version}_arm.ipk
-			break
-		done < $CONFF
+			while read type name feed; do
+				if test "$type" != "src" -o -z "$feed"; then continue; fi
+				host=$(echo $feed | sed -n 's|.*://\([^/]*\).*|\1|p')
+				echo -n "Trying $host... "
+				if ! nslookup $host >& /dev/null; then
+					echo "fail, no such host."
+					continue
+				fi
+				if ! wget -q $feed/Packages -P $TMPD; then
+					echo "fail, no Packages file."
+					continue
+				fi
+				if ! grep -q '^Package:[[:space:]]*ipkg$' $TMPD/Packages; then
+					rm $TMPD/Packages
+					echo "fail, not a ipkg file."
+					continue
+				fi
+				version=$(sed -n '/^Package:[[:space:]]*ipkg$/,/^$/s/^Version:[[:space:]]*\(.*\)/\1/p' $TMPD/Packages)
+				if ! wget -q -P $TMPD $feed/ipkg_${version}_arm.ipk; then
+					rm $TMPD/Packages
+					echo "fail, no ipkg_${version}_arm.ipk file."
+					continue
+				fi
+				IPKG=ipkg_${version}_arm.ipk
+				break
+			done < $conf
+			if test -n "$IPKG"; then break; fi
+		done
+
+		# a default feed worked: ipkg-cl reads its feeds from ipkg.conf
+		if test -n "$IPKG" -a "$conf" != "$CONFF"; then
+			echo "Adding feed $name $feed to $CONFF"
+			sed -i "1i src $name $feed" $CONFF
+		fi
 	fi
 
 	if ! test -e $TMPD/ipkg_*_arm.ipk; then
@@ -173,6 +187,15 @@ install() {
 #	if ! test -d "$DESTD"; then
 	if ! test -d "/Alt-F"; then
 		msg "Package destination directory /Alt-F not found."
+	fi
+
+	# an ipkg.conf inherited from an older installation may have no enabled
+	# feed at all (issue #78): use the firmware's default feeds
+	if test -z "$(ls /tmp/ipkg_*_arm.ipk 2> /dev/null)" -a -f $CONFF.default &&
+			! grep -q '^src ' $CONFF; then
+		echo "No feed enabled in $CONFF, adding the firmware's default feeds."
+		{ grep '^src ' $CONFF.default; cat $CONFF; } > $CONFF.tmp &&
+			mv $CONFF.tmp $CONFF
 	fi
 
 	if ! test -x /usr/bin/ipkg-cl; then
@@ -261,7 +284,7 @@ repair() {
 	# sort by pkg name
 	for i in $(grep Package: /tmp/po | sort -u | cut -f2 -d" "); do
 		sed -n "/Package: $i$/,/^$/p" /tmp/po
-	done > $IPK_ST
+	done > $IPKG_ST
 	rm /tmp/po
 }
 

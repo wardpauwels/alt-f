@@ -1002,9 +1002,12 @@ void fanctl(void) {
 		float m = (args.hi_fan - args.lo_fan) * 1. / (args.hi_temp - args.lo_temp);
 		float b = args.lo_fan - m * args.lo_temp;
 		
+		/* inside the fan_off_temp hysteresis band a stopped fan stays stopped,
+		 * but a running one follows the temperature: it must not stay at the
+		 * high speed it had (issue #89) */
 		if (temp < (args.fan_off_temp - args.hist_temp))
 			pwm = 0;
-		else if (temp > (args.fan_off_temp + args.hist_temp))
+		else if (temp > (args.fan_off_temp + args.hist_temp) || pwm != 0)
 			pwm = (int)poly(temp * m + b, f2p);
 		
 		if (fan >= args.max_fan_speed) {
