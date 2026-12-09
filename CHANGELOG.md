@@ -7,6 +7,17 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.28] - unreleased
+
+### Fixed
+
+- NFS backups to the DNS-320 timed out at the last stage, after page
+  allocation failures under concurrent FTP, SMB and NFS load (issue #110). On
+  boxes with 128 MB RAM, `rcS` now sets `vm.min_free_kbytes=4096`,
+  `vm.dirty_background_ratio=5` and `vm.dirty_ratio=10` at boot, before
+  `/etc/sysctl.conf` is applied, so a value set there still wins. The nfsd
+  thread count is unchanged.
+
 ## [2.0.0-rc.27] - unreleased
 
 ### Fixed

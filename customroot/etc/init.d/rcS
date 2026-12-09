@@ -456,6 +456,16 @@ if grep -qv "# list of modules" /etc/modules; then
 	modprobe -avb $(sed 's/#.*//' /etc/modules | tr -s '\n' ' ')
 fi
 
+# Boxes with 128 MB RAM (MemTotal under 256 MB) run out of free memory
+# under concurrent FTP, SMB and NFS load: atomic network allocations then fail
+# and NFS backups time out (issue #110). Keep a larger free-memory reserve and
+# write dirty pages out earlier. Set before sysctl -p so /etc/sysctl.conf can
+# still override these values.
+if test $(awk '/MemTotal/{print $2}' /proc/meminfo) -lt 262144; then
+	logger -st rcS "128 MB RAM: setting memory reserve and dirty ratios"
+	sysctl -w vm.min_free_kbytes=4096 vm.dirty_background_ratio=5 vm.dirty_ratio=10 > /dev/null
+fi
+
 # configure kernel parameters
 logger -st rcS "Setting kernel parameters"
 sysctl -p
