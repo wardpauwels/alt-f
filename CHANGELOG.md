@@ -7,6 +7,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.29] - unreleased
+
+### Changed
+
+- `.github/CODEOWNERS` names Ward as owner of every file, so a pull request
+  to `main` also needs his approval through code owner review.
+
 ## [2.0.0-rc.28] - unreleased
 
 ### Fixed
