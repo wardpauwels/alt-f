@@ -388,9 +388,19 @@ else
 	fi
 fi
 
+# A static profile saved in Host Setup takes effect before network services.
+network_setup=$cip
+if test "$cip" = "def"; then
+	hostname -F /etc/hostname
+	saved_method=$(awk '$1 == "iface" && $2 == "eth0" && $3 == "inet" {print $4; exit}' /etc/network/interfaces)
+	if test "$saved_method" = "static" && ip -4 addr show dev eth0 | grep -q 'inet '; then
+		network_setup=static
+	fi
+fi
+
 # setup minimum network services (httpd is mandatory)
-case $cip in
-	"kip" | "fip" | "sib")
+case $network_setup in
+	"kip" | "fip" | "sib" | "static")
 		# set hostname/hostip	
 		hostip=$(ifconfig eth0 | awk '/inet addr/ { print substr($2, 6) }')
 		netmask=$(ifconfig eth0 | awk '/inet addr/ { print substr($4, 6) }')
@@ -407,29 +417,44 @@ case $cip in
 			if test -z "$domain"; then domain="localnet"; fi
 		fi
 
-		sed -i -e "/^$hostip[[:space:]]/d" \
-			-e "/[[:space:]]$hostname.$domain[[:space:]]/d" \
-			-e "/[[:space:]]${hostname}$/d" /etc/hosts
-		echo "$hostip $(hostname).$domain $(hostname)" >> /etc/hosts
+		network_hostname=$(hostname)
+		host_entry="$hostip $network_hostname.$domain $network_hostname"
+		if ! grep -Fxq "$host_entry" /etc/hosts; then
+			sed -i -e "/^$hostip[[:space:]]/d" \
+				-e "/[[:space:]]$network_hostname.$domain[[:space:]]/d" \
+				-e "/[[:space:]]${network_hostname}$/d" /etc/hosts
+			echo "$host_entry" >> /etc/hosts
+		fi
 		
 		# set httpd hosts allow/deny
-		sed -i "s|^A:.*#!# Allow local net.*$|A:$NETWORK/$netmask #!# Allow local net|" /etc/httpd.conf
+		if ! grep -Fxq "A:$NETWORK/$netmask #!# Allow local net" /etc/httpd.conf; then
+			sed -i "s|^A:.*#!# Allow local net.*$|A:$NETWORK/$netmask #!# Allow local net|" /etc/httpd.conf
+		fi
 
 		# set smb.conf hosts allow and workgroup
 		sed -i "s|hosts allow = \([^ ]*\) \([^ ]*\)\(.*$\)|hosts allow = 127. $NETWORK/${netmask}\3|" /etc/samba/smb.conf
 
-		cat<<-EOF > /etc/network/interfaces
-			auto lo
-			iface lo inet loopback
+		if test "$network_setup" = "static"; then
+			if test -f /etc/dnsmasq-opts; then
+				sed -i '/^option:router,/d' /etc/dnsmasq-opts
+				if test -n "$gateway"; then
+					echo "option:router,$gateway	# default route" >> /etc/dnsmasq-opts
+				fi
+			fi
+		else
+			cat<<-EOF > /etc/network/interfaces
+				auto lo
+				iface lo inet loopback
 
-			auto eth0
-			iface eth0 inet static
-			address $hostip
-			netmask $netmask
-			broadcast $broadcast
-			gateway $gateway
-			mtu $mtu
-		EOF
+				auto eth0
+				iface eth0 inet static
+				address $hostip
+				netmask $netmask
+				broadcast $broadcast
+				gateway $gateway
+				mtu $mtu
+			EOF
+		fi
 		;;
 
 	"dhcp")
@@ -445,9 +470,6 @@ case $cip in
 		ifup eth0
 		;;
 
-	"def")
-		hostname -F /etc/hostname
-		;;
 esac
 
 # load specified but not autoloading modules

@@ -7,6 +7,24 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The newest `## [version]` section is the version of the project. Each pull
 request adds one new section; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## [2.0.0-rc.30] - unreleased
+
+### Changed
+
+- Status page: autorefresh sends no requests while the page is hidden (another
+  tab, minimized window or locked screen), and ticking the box again no longer
+  starts a second set of timers.
+- Status page: `smartctl` and `smbstatus` run at most once a minute, so disk
+  health, temperature, power status and SMB clients can be up to a minute old.
+  On a busy single-core box these two programs took a noticeable share of the
+  CPU on each refresh.
+
+### Fixed
+
+- Host Setup applies DNS changes without cycling Ethernet. IPv4 interface
+  settings take effect after saving and restarting, and the page shows
+  when a restart is pending.
+
 ## [2.0.0-rc.29] - unreleased
 
 ### Changed

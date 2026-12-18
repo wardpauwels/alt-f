@@ -65,6 +65,20 @@ fi
 #if test "$ns1" = "127.0.0.1"; then ns1="$ns2"; ns2="$ns3"; fi
 if test -z "$ns1" -a -z "$ns2"; then ns1=$gateway; fi
 
+live_ip=$hostip
+if test "$oldiptype" = "static"; then
+	# Show the saved configuration while the previous address is still live.
+	hostip=$(awk '$1 == "address" {print $2; exit}' "$CONFINT")
+	netmask=$(awk '$1 == "netmask" {print $2; exit}' "$CONFINT")
+	gateway=$(awk '$1 == "gateway" {print $2; exit}' "$CONFINT")
+fi
+configured_mtu=$(awk '$1 == "mtu" {print $2; exit}' "$CONFINT")
+if test -n "$configured_mtu"; then mtu=$configured_mtu; fi
+
+if test -f /tmp/host-network-pending; then
+	echo '<p class="warn">Interface settings are pending. Save Settings before restarting.</p>'
+fi
+
 cat<<-EOF
 	<script type="text/javascript">
 	function edisable(state) {
@@ -100,10 +114,11 @@ cat<<-EOF
 	</table>
 
 	<p><input type=hidden name=dnsmasq_flg value="$dnsmasq_flg">
-	<input type=hidden name=oldip value="$hostip">
+	<input type=hidden name=oldip value="$live_ip">
 	<input type=hidden name=oldname value="$hostname">
 	<input type=hidden name=oldiptype value="$oldiptype">
 	<input type="submit" value="Submit">
+	<p>DNS changes apply immediately. IPv4 interface changes apply after saving settings and restarting.</p>
 
 	</form>
 	<script type="text/javascript">
