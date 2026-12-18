@@ -24,6 +24,19 @@ jscripts() {
 		</noscript>
 		<script type="text/javascript">
 			arefresh = false
+			timers = {}
+			// one pending timer per section; nothing is asked while the page is hidden
+			function schedule(target, refresh) {
+				clearTimeout(timers[target])
+				timers[target] = setTimeout(function() {
+					if (arefresh != true) return;
+					if (document.hidden)
+						schedule(target, refresh);
+					else
+						requestfromserver(target, refresh);
+				}, refresh * 1000);
+			}
+
 			function requestfromserver(target, refresh) {
 				var req = new XMLHttpRequest();    			
 				if (req == null)
@@ -35,7 +48,7 @@ jscripts() {
 						document.getElementById(target).innerHTML = req.responseText;
 					delete req;
 					if (arefresh == true && refresh != 0)
-						setTimeout(	function() {requestfromserver(target, refresh);}, refresh * 1000);
+						schedule(target, refresh);
 				}
 				url="/cgi-bin/status.cgi?refresh=" + target
 				req.open("GET", url, true);
@@ -65,6 +78,24 @@ jscripts() {
 			}
 		</script>
 	EOF
+}
+
+# smartctl and smbstatus are big programs that are slow on the box: run them at
+# most once a minute and reuse the saved output and exit status in between.
+# $1-name, rest-command. Sets cout (the output file) and st.
+cached() {
+	local now t rest
+	cout=/tmp/webui-$1; shift
+	read -r now rest < /proc/uptime
+	now=${now%.*}
+	if test -f $cout && read -r t st 2> /dev/null < $cout.st &&
+		test $((now - t)) -lt 60; then
+		return
+	fi
+	"$@" > $cout.$$ 2>&1
+	st=$?
+	mv $cout.$$ $cout
+	echo "$now $st" > $cout.st
 }
 
 error_st() {
@@ -255,8 +286,7 @@ disks_st() {
 		temp="--"; fam=""; mod="None"; tcap=""; pstatus="unknown"; health_st="--"
 		disk_details $dsk
 
-		smartctl -n standby -iAH $i >& /tmp/smt_$dsk
-		st=$?
+		cached smart-$dsk smartctl -n standby -iAH $i
 		# bit 2 (4) alone means a SMART command failed, typically a USB
 		# bridge that does not pass SMART through; it is not a disk fault
 		st=$((st & ~4))
@@ -272,8 +302,7 @@ disks_st() {
 				else color="red"
 				printf "health_st=\"<span class=\"%s\">%s</span>\";", color, tolower($NF) }
 			/Power mode is:/ { printf "pstatus=\"%s\";", 
-				tolower(substr($0, index($0,":")+2))} ' /tmp/smt_$dsk)
-		rm -f /tmp/smt_$dsk
+				tolower(substr($0, index($0,":")+2))} ' $cout)
 
 		if isnumber $temp; then
 			temp="${temp}&deg;C/$(celtofar $temp)&deg;F"
@@ -502,10 +531,11 @@ mounted_remote_filesystems_st() {
 }
 
 remotely_mounted_filesystems_st() {
-	# smbstatus is a big program, slow to start on the box: only ask a running server
+	# only ask a running server
 	smbm=""; nfsm=""
 	if pidof smbd > /dev/null; then
-		smbm="$(smbstatus -S 2> /dev/null | awk 'FNR>3{if (length($0)) print $3, $1}')"
+		cached smbstatus sh -c 'smbstatus -S 2> /dev/null'
+		smbm="$(awk 'FNR>3{if (length($0)) print $3, $1}' $cout)"
 	fi
 	if pidof rpc.mountd > /dev/null; then
 		nfsm="$(showmount --no-headers --all 2> /dev/null)"

@@ -5,19 +5,103 @@ check_cookie
 read_args
 
 DNSMASQ_F=/etc/dnsmasq.conf
-DNSMASQ_O=/etc/dnsmasq-opts
 DNSMASQ_R=/etc/dnsmasq-resolv
 FLG_MSG="#!# in use by dnsmasq, don't change"
 
 CONFH=/etc/hosts
 CONFR=/etc/resolv.conf
-CONFS=/etc/samba/smb.conf
-CONFHTTP=/etc/httpd.conf
 CONFINT=/etc/network/interfaces
 CONF_MODPROBE=/etc/modprobe.conf
 CONF_MOD=/etc/modules
 
-#debug
+for i in hostip netmask gateway ns1 ns2; do
+	arg="$(eval echo \$$i)"
+	if test -n "$arg"; then
+		arg=$(trimspaces $(httpd -d "$arg"))
+		eval $(echo "$i=\"$arg\"")
+
+		if ! checkip "$arg"; then
+			msg "$i $arg must be an IP in the form x.x.x.x where x is a number between 0 and 255."
+		fi
+	fi
+done
+
+case "$iptype" in
+	static)
+		if test -z "$hostip" || test -z "$netmask"; then
+			msg "A static IP address and netmask are required."
+		fi
+		if ! network=$(ipcalc -bn "$hostip" "$netmask"); then
+			msg "Invalid static IP address or netmask."
+		fi
+		eval "$network"
+		if ! ip -4 addr show dev eth0 | awk -v ip="$hostip" '
+			$1 == "inet" {split($2, address, "/"); if (address[1] == ip) found=1}
+			END {exit !found}'; then
+			if ! arping -D -I eth0 -w 2 "$hostip" >& /dev/null; then
+				msg "The IP $hostip is already in use or could not be checked."
+			fi
+		fi
+		;;
+	dhcp) ;;
+	*) msg "Select DHCP or a static IP address." ;;
+esac
+
+domain=$(trimspaces $(httpd -d "$domain"))
+hostname=$(trimspaces $(httpd -d "$hostname"))
+
+if test -z "$mtu"; then mtu=1500; fi
+if test -z "$hostname"; then hostname=$(cat /tmp/board); fi
+if test -z "$domain"; then domain="localnet"; fi
+#if test -z "$ns1"; then ns1=$gateway; fi
+
+if ! $(checkname "$hostname"); then
+	msg "The host name can only have letters, digits, hyphens, no spaces, and must begin with a letter."
+fi
+
+if ! test "$mtu" -ge 68 2>/dev/null || ! test "$mtu" -le 9000 2>/dev/null; then
+	msg "Frame size must be between 68 and 9000 bytes."
+fi
+case "$domain" in
+	*[!a-zA-Z0-9.-]*) msg "Invalid domain name." ;;
+esac
+
+# Stage interface settings for boot. Cycling eth0 inside a CGI can cut off
+# the request before the new address can be configured.
+new_interfaces=$(mktemp /etc/network/interfaces.XXXXXX) || msg "Cannot stage network settings."
+if ! {
+	printf 'auto lo\niface lo inet loopback\n\nauto eth0\niface eth0 inet %s\n' "$iptype"
+	printf '\tmtu %s\n' "$mtu"
+	if test "$iptype" = "static"; then
+		printf '\taddress %s\n\tnetmask %s\n\tbroadcast %s\n' "$hostip" "$netmask" "$BROADCAST"
+		if test -n "$gateway"; then printf '\tgateway %s\n' "$gateway"; fi
+	else
+		printf '\thostname %s\n' "$hostname"
+	fi
+} > "$new_interfaces"; then
+	rm -f "$new_interfaces"
+	msg "Cannot write network settings."
+fi
+
+# Compare eth0 settings, ignoring comments, indentation and an old DHCP
+# address hint. Preserve the running network for DNS-only edits.
+interface_options() {
+	awk '
+		$1 == "iface" { eth = ($2 == "eth0" && $3 == "inet"); if (eth) { method=$4; print "method", method } }
+		eth && $1 ~ /^(mtu|hostname|netmask|gateway|address)$/ &&
+			!(method == "dhcp" && $1 == "address") && NF >= 2 { print $1, $2 }
+	' "$1" | sort
+}
+
+if test "$(interface_options "$CONFINT")" != "$(interface_options "$new_interfaces")"; then
+	if ! chmod 644 "$new_interfaces" || ! mv -f "$new_interfaces" "$CONFINT"; then
+		rm -f "$new_interfaces"
+		msg "Cannot install network settings."
+	fi
+	touch /tmp/host-network-pending
+else
+	rm -f "$new_interfaces"
+fi
 
 if test -f $CONF_MODPROBE; then
 	sed -i '/^blacklist.*ipv6/d' $CONF_MODPROBE
@@ -45,47 +129,13 @@ else
 	fi
 fi
 
-for i in hostip netmask gateway ns1 ns2; do
-	arg="$(eval echo \$$i)"
-	if test -n "$arg"; then
-		arg=$(trimspaces $(httpd -d "$arg"))
-		eval $(echo "$i=\"$arg\"")
-		
-		if ! checkip "$arg"; then
-			msg "$i $arg must be an IP in the form x.x.x.x where x is a number between 0 and 255."
-		fi
-	fi
-done
-
-if test "$iptype" = "static"; then
-	if ! arping -Dw 2 $hostip >& /dev/null; then
-		msg "The IP $hostip is already in use by another computer."
-	fi
-fi
-
-domain=$(trimspaces $(httpd -d "$domain"))
-hostname=$(trimspaces $(httpd -d "$hostname"))
-
-if test -z "$mtu"; then mtu=1500; fi
-if test -z "$hostname"; then hostname=$(cat /tmp/board); fi
-if test -z "$domain"; then domain="localnet"; fi
-#if test -z "$ns1"; then ns1=$gateway; fi
-
-if ! $(checkname "$hostname"); then
-	msg "The host name can only have letters, digits, hyphens, no spaces, and must begin with a letter."
-fi
-
-html_header "Reconfiguring network..."
-echo '<h4 class="warn" id="msgid"></h4>'
-busy_cursor_start
-
 echo $hostname > /etc/hostname
 hostname -F /etc/hostname
 
-# remove entries with oldip and oldname 
+# Remove the previous host mapping.
 sed -i "/^[^#].*$oldname$/d" $CONFH
 sed -i "/^$oldip[ \t]/d" $CONFH
-# even if incorrect with old ip (dhcp), host and domain are correct
+# Keep the live IPv4 address in hosts until the next boot.
 echo "$oldip $hostname.$domain $hostname" >> $CONFH
 
 if test -n "$dnsmasq_flg"; then
@@ -93,15 +143,16 @@ if test -n "$dnsmasq_flg"; then
 		$FLG_MSG
 		search $domain
 		nameserver 127.0.0.1
-		nameserver $ns1
 	EOF
+	if test -n "$ns1"; then echo "nameserver $ns1" >> $CONFR; fi
 	if test -n "$ns2"; then echo "nameserver $ns2" >> $CONFR; fi
-	test -f $DNSMASQ_R && echo -e "search $domain\nnameserver $ns1" > $DNSMASQ_R
+	test -f $DNSMASQ_R && echo "search $domain" > $DNSMASQ_R
+	test -f $DNSMASQ_R && test -n "$ns1" && echo "nameserver $ns1" >> $DNSMASQ_R
 	test -f $DNSMASQ_R && test -n "$ns2" && echo "nameserver $ns2" >> $DNSMASQ_R
 else
 	if test "$iptype" = "static"; then
 		echo "search $domain" > $CONFR
-		echo "nameserver $ns1" >> $CONFR
+		if test -n "$ns1"; then echo "nameserver $ns1" >> $CONFR; fi
 		if test -n "$ns2"; then echo "nameserver $ns2" >> $CONFR; fi
 	else
 		echo "search $domain" > $CONFR-
@@ -116,144 +167,32 @@ else
 	fi
 fi
 
-if test "$iptype" = "static"; then
-	eval $(ipcalc -bns "$hostip" "$netmask") # evaluate NETWORK and BROADCAST
-	#eval $(ipcalc -bs "$hostip" "$netmask") # evaluate  BROADCAST
-
-	test -f $DNSMASQ_F && sed -i '/^domain=/d' $DNSMASQ_F
-	test -f $DNSMASQ_F && echo "domain=$domain" >> $DNSMASQ_F
-	test -f $DNSMASQ_O && sed -i '/^option:router,/d' $DNSMASQ_O
-	test -f $DNSMASQ_O && echo "option:router,$gateway	# default route" >> $DNSMASQ_O
-	
-	# remove any hosts with same name or ip
-	sed -i "/[[:space:]]$hostname$/d" $CONFH
-	sed -i "/^$hostip[[:space:]]/d" $CONFH
-	echo "$hostip $hostname.$domain $hostname" >> $CONFH
-
-	sed -i "s|^A:.*#!# Allow local net.*$|A:$NETWORK/$netmask #!# Allow local net|" $CONFHTTP
-	sed -i "s|hosts allow = \([^ ]*\) \([^ ]*\)\(.*$\)|hosts allow = 127. $NETWORK/${netmask}\3|" $CONFS
-
-	if test -n "$gateway"; then igw="gateway $gateway"; fi
-
-	cat<<-EOF > $CONFINT
-	auto lo
-	  iface lo inet loopback
-
-	auto eth0
-	iface eth0 inet static
-	  address $hostip
-	  netmask $netmask
-	  broadcast $BROADCAST
-	  mtu $mtu
-	  $igw
-	EOF
-
-else
-
-	cat<<-EOF > $CONFINT
-	auto lo
-	  iface lo inet loopback
-
-	auto eth0
-	iface eth0 inet dhcp
-	  mtu $mtu
-	  address $oldip
-	  hostname $hostname
-	EOF
+if test "$iptype" = "static" && test -f "$DNSMASQ_F"; then
+	sed -i '/^domain=/d' "$DNSMASQ_F"
+	echo "domain=$domain" >> "$DNSMASQ_F"
 fi
 
-cross=0
-if test "$iptype" != "$oldiptype"; then
-	cross=1 # cross-origin, can't set url
-elif test "$iptype" = "dhcp" -a "$hostname" != "$oldname"; then
-	cross=1
-elif test "$iptype" = "static" -a "$hostip" != "$oldip"; then
-	cross=1
+# Reload the resolver while Ethernet and SMB remain available.
+if rcdnsmasq status >& /dev/null; then
+	rcdnsmasq reload >& /dev/null
 fi
 
-if test "$iptype" = "static"; then
-		hname=$hostip
-else
-		hname=$hostname
-fi
-
-cat<<-EOF
-	<script type="text/javascript">
-	var count = 10;
-	var cross = $cross
-	var port = location.port
-	if (port != "")
-		port = ":" + port
-	var server = location.protocol + "//" + "$hname" + port
-	var page = server + "/cgi-bin/host.cgi"
-	var testimg = server + "/help.png?" + Math.random()
-
-	function testServer() {    
-		var img = new Image()
-
-		img.onload = function() {
-			document.body.style.cursor = '';
-			if (img.naturalHeight > 0) {
-				if (cross) {
-					parent.document.location.replace(server)
-				}
-				else
-					window.location.assign(page)
-			}
-		}
-
-		img.onerror = function() {
-			if (count) {
-				count--
-				setTimeout(testServer, 1000)
-			} else {
-				document.body.style.cursor = '';
-				document.getElementById('msgid').innerHTML = "Timeout, try pointing your browser to <em>" + server + "</em>"
-			}
-		}
-		img.src = testimg
-	}
-
-	if (cross) {
-		document.getElementById('msgid').innerHTML = 'The box IP, name or protocol have changed.<br>If the page does not load within a minute, you can try pointing your browser to <em>' + server + '</em><br>or consult your DHCP server to know the box new IP.<br>If using https the browser might complain that the new connection is insecure.'
-	}
-
-	setTimeout(testServer, 10000)
-	</script></body></html>
-EOF
-
-# sometimes udhcpc survives an ifdown. If alive, sometimes it releases a static
-# IP if it is equal to the previous dynamic IP. So kill it before the ifdown. 
-#if test "$iptype" = "static" -a "$iptype" != "$oldiptype"; then
-	if pidd=$(pidof udhcpc); then
-		kill -USR2 $pidd
-		kill $pidd
-	fi
-#fi
-
-ifdown -f eth0 >& /dev/null
-
-ifup -f eth0 >& /dev/null
-
-# generate new box certificates
-if test "$hostname" != "$oldname" -o "$hostip" != "$oldip"; then
+if test "$hostname" != "$oldname"; then
 	rm -f /etc/ssl/certs/server.*
 	rcsslcert start >& /dev/null
 fi
 
-# FIXME: the following might not be enough.
-# FIXME: Add 'reload' to all /etc/init.d scripts whose daemon supports it
-
-if rcsmb status >& /dev/null; then
-	# samba-3.5.12 does not change workgroup or server string on reload...
-	#rcsmb reload >& /dev/null
-	rcsmb restart >& /dev/null
+if test -f /tmp/host-network-pending; then
+	firstboot
+	html_header "Host settings updated"
+	echo '<p>DNS changes apply immediately. IPv4 interface settings take effect after a restart.</p>'
+	if test "$iptype" = "static"; then
+		echo "<p>Open the web interface at $hostip after the restart.</p>"
+	else
+		echo '<p>Check your DHCP server for the NAS address after the restart.</p>'
+	fi
+	echo '<p><a href="/cgi-bin/settings.cgi">Save Settings</a> before restarting.</p>'
+	echo '<p><a href="/cgi-bin/host.cgi">Return to Host Setup</a></p></body></html>'
+else
+	gotopage /cgi-bin/host.cgi
 fi
-
-if rcdnsmasq status >& /dev/null; then
-	rcdnsmasq reload  >& /dev/null
-fi
-
-#enddebug
-
-firstboot /cgi-bin/host.cgi
